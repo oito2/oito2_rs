@@ -52,7 +52,7 @@ fn flag(mut raw: RawSettings, schema: &str, key: &str, value: bool) -> RawSettin
     raw
 }
 
-/// Sets the system accent.
+/// Sets the system accent (the portal accent on Linux).
 fn accent(mut raw: RawSettings, color: &str) -> RawSettings {
     raw.system_accent = Some(color.to_owned());
     raw
@@ -116,9 +116,11 @@ mod gnome_family {
 
     #[test]
     fn maps_the_gnome_47_accent_color_to_the_palette() {
-        let settings = compose(&accent(
-            text(raw("GNOME"), GNOME_INTERFACE, "accent-color", "purple"),
-            "#123456",
+        let settings = compose(&text(
+            raw("GNOME"),
+            GNOME_INTERFACE,
+            "accent-color",
+            "purple",
         ));
         assert_eq!(
             settings.accent_color.as_deref(),
@@ -128,15 +130,27 @@ mod gnome_family {
 
     #[test]
     fn ignores_an_accent_color_name_outside_the_palette() {
-        let settings = compose(&accent(
-            text(raw("GNOME"), GNOME_INTERFACE, "accent-color", "toString"),
-            "#123456",
+        let settings = compose(&text(
+            raw("GNOME"),
+            GNOME_INTERFACE,
+            "accent-color",
+            "toString",
         ));
-        assert_eq!(settings.accent_color.as_deref(), Some("#123456"));
+        assert_eq!(settings.accent_color, None);
     }
 
     #[test]
-    fn uses_the_toolkit_accent_without_accent_color() {
+    fn other_desktops_ignore_the_gnome_accent_color_key() {
+        // Their systems may install the GNOME schema, whose default accent
+        // is blue, without using it.
+        for desktop in ["MATE", "X-Cinnamon", "Budgie:GNOME", "XFCE"] {
+            let settings = compose(&text(raw(desktop), GNOME_INTERFACE, "accent-color", "blue"));
+            assert_eq!(settings.accent_color, None, "{desktop}");
+        }
+    }
+
+    #[test]
+    fn uses_the_portal_accent_without_accent_color() {
         let settings = compose(&accent(raw("GNOME"), "#123456"));
         assert_eq!(settings.accent_color.as_deref(), Some("#123456"));
     }
@@ -192,7 +206,7 @@ mod kde_plasma {
 
     #[test]
     fn reads_the_accent_and_contrast_from_kdeglobals() {
-        let mut raw = accent(raw("KDE"), "#123456");
+        let mut raw = raw("KDE");
         raw.config.kde_accent_color = Some("#3DAEE9".into());
         raw.config.kde_color_scheme = Some("BreezeHighContrast".into());
         let settings = compose(&raw);
@@ -201,12 +215,34 @@ mod kde_plasma {
     }
 
     #[test]
-    fn falls_back_to_the_toolkit_accent_without_accent_color() {
+    fn uses_the_portal_accent_without_accent_color() {
         let mut raw = accent(raw("KDE"), "#123456");
         raw.config.kde_color_scheme = Some("Breeze".into());
         let settings = compose(&raw);
         assert_eq!(settings.accent_color.as_deref(), Some("#123456"));
         assert!(!settings.high_contrast);
+    }
+}
+
+mod portal_accent {
+    use super::*;
+
+    #[test]
+    fn wins_over_the_desktop_stores() {
+        let gnome = text(raw("GNOME"), GNOME_INTERFACE, "accent-color", "purple");
+        let mut kde = raw("KDE");
+        kde.config.kde_accent_color = Some("#FF0000".into());
+        for raw in [gnome, kde, raw("COSMIC")] {
+            let settings = compose(&accent(raw, "#3399FF"));
+            assert_eq!(settings.accent_color.as_deref(), Some("#3399FF"));
+        }
+    }
+
+    #[test]
+    fn other_desktops_have_no_accent_without_it() {
+        for desktop in ["COSMIC", "XFCE", "LXQt", "MATE", "X-Cinnamon"] {
+            assert_eq!(compose(&raw(desktop)).accent_color, None, "{desktop}");
+        }
     }
 }
 

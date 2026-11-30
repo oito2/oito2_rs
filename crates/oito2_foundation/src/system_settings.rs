@@ -99,8 +99,11 @@ impl SystemSettings {
     ///   (`O|SHMC` when missing); the `show_minimize`/`show_maximize` flags on
     ///   COSMIC (a missing flag shows the button). A missing GNOME-style key
     ///   uses the style's default layout.
-    /// - Accent: `AccentColor` of `kdeglobals` on KDE; the named
-    ///   `accent-color` of the GNOME palette elsewhere; then the system accent.
+    /// - Accent: the settings portal's accent in `raw.system_accent`; without
+    ///   it, `AccentColor` of `kdeglobals` on KDE and the named `accent-color`
+    ///   of the GNOME palette on GNOME alone. Other desktops may install the
+    ///   GNOME schema without using it, so they have no accent beyond the
+    ///   portal.
     /// - High contrast: the system preference, or a `kdeglobals` color scheme
     ///   containing "contrast" on KDE, or the `high-contrast` key or a GTK
     ///   theme containing "highcontrast" elsewhere.
@@ -184,22 +187,22 @@ fn button_layout(raw: &RawSettings, environment: DesktopEnvironment) -> Option<W
 
 /// The Linux accent: KDE's, or GNOME's named accent, else the system's.
 fn linux_accent(raw: &RawSettings, environment: DesktopEnvironment) -> Option<String> {
-    if environment == DesktopEnvironment::Kde {
-        if let Some(color) = raw
+    if let Some(portal) = raw.system_accent.as_deref().filter(|c| !c.is_empty()) {
+        return Some(portal.to_owned());
+    }
+    match environment {
+        DesktopEnvironment::Kde => raw
             .config
             .kde_accent_color
             .as_deref()
             .filter(|c| !c.is_empty())
-        {
-            return Some(color.to_owned());
-        }
-    } else if let Some(accent) = raw
-        .gsetting_text(schemas::GNOME_INTERFACE, "accent-color")
-        .and_then(AccentColor::from_name)
-    {
-        return Some(accent.hex().to_owned());
+            .map(str::to_owned),
+        DesktopEnvironment::Gnome => raw
+            .gsetting_text(schemas::GNOME_INTERFACE, "accent-color")
+            .and_then(AccentColor::from_name)
+            .map(|accent| accent.hex().to_owned()),
+        _ => None,
     }
-    raw.system_accent.clone()
 }
 
 /// Whether the Linux desktop asks for high contrast.

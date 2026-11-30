@@ -43,9 +43,11 @@ Em todos os formatos, entradas desconhecidas são ignoradas, cada botão fica s�
 
 ## Cor de destaque
 
-- **KDE:** `AccentColor` do `kdeglobals` (`r,g,b`, guardado como `#RRGGBB`).
-- **Demais desktops Linux:** `org.gnome.desktop.interface accent-color`, quando é um dos nove nomes da paleta (`blue` `#3584E4`, `teal` `#2190A4`, `green` `#3A944A`, `yellow` `#C88800`, `orange` `#ED5B00`, `red` `#E62D42`, `pink` `#D56199`, `purple` `#9141AC`, `slate` `#6F8396`).
-- **Depois disso, e nas outras plataformas:** o destaque do sistema (`raw.system_accent`).
+- **Linux, primeiro:** o `accent-color` do portal de configurações (`raw.system_accent`).
+- **KDE, sem destaque do portal:** `AccentColor` do `kdeglobals` (`r,g,b`, guardado como `#RRGGBB`).
+- **GNOME, sem destaque do portal:** `org.gnome.desktop.interface accent-color`, quando é um dos nove nomes da paleta (`blue` `#3584E4`, `teal` `#2190A4`, `green` `#3A944A`, `yellow` `#C88800`, `orange` `#ED5B00`, `red` `#E62D42`, `pink` `#D56199`, `purple` `#9141AC`, `slate` `#6F8396`).
+- **Demais desktops Linux:** nenhum destaque além do portal. Eles podem instalar o schema do GNOME sem usá-lo, então a chave dele não é lida lá.
+- **Outras plataformas:** o destaque do sistema (`raw.system_accent`).
 
 ## Alto contraste
 

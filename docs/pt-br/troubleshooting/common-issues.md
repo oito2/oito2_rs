@@ -12,7 +12,7 @@ Faltam os arquivos de desenvolvimento do GLib ou o `pkg-config`. Instale-os (vej
 
 - Os valores do portal precisam de um barramento de sessão D-Bus e de um `xdg-desktop-portal` em execução com um backend para o desktop (`xdg-desktop-portal-gnome`, `-kde`, `-gtk`, ...). Sem eles, as chaves do portal ficam sem valor.
 - `color-scheme` 0 significa "sem preferência": a composição então usa o armazenamento do próprio desktop (veja [Regras de composição](../architecture/composition.md#esquema-de-cores)). No Xfce e no LXQt o portal é a única fonte.
-- Um destaque só é informado quando o desktop tem um: GNOME 47+ (`accent-color`), KDE (`AccentColor`) ou um portal que implementa `accent-color`.
+- Um destaque só é informado quando o desktop tem um: um portal que implementa `accent-color` ou, sem ele, GNOME 47+ (`accent-color`) ou KDE (`AccentColor`). Os demais desktops (COSMIC, Xfce, Cinnamon, MATE, LXQt...) não têm destaque sem o portal.
 
 ## Linux: valores ausentes dentro do Flatpak
 

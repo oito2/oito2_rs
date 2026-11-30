@@ -16,6 +16,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Breaking:** `SystemSettings` no longer implements `Eq` (it holds an `f64`), and code that builds it with a struct literal must set the new fields.
 - Parity fixture updated to `oito2_ui` `2f0271b`.
 
+### Fixed
+
+- Linux accent: the settings portal's accent (`raw.system_accent`) now wins over `kdeglobals` and the GNOME key, and the GNOME `accent-color` key is read on GNOME alone. Other desktops that install the GNOME schema (Cinnamon, MATE, Budgie, Xfce, COSMIC...) no longer report its default `#3584E4`; without a portal accent they have none.
+
 ## [0.1.1] - 2026-11-17
 
 ### Changed

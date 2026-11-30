@@ -7,6 +7,17 @@
 .sync82.json
 *.local.json
 
+# Agent instructions and settings (machine-specific, generated locally)
+.codex/
+.gemini/
+.instructions/
+AGENTS.md
+CLAUDE.md
+GEMINI.md
+opencode.json
+.aiexclude
+.geminiignore
+
 # OS and editors
 .DS_Store
 Thumbs.db

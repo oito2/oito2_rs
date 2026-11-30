@@ -242,7 +242,7 @@ impl FileWatch {
         // A change made before its monitor existed produced no event.
         watched.iter().all(|directory| directory.is_dir())
             && waiting.iter().all(|(ancestor, children)| {
-                ancestor.is_dir() && children.iter().all(|child| !ancestor.join(child).exists())
+                ancestor.is_dir() && children.iter().all(|child| !ancestor.join(child).is_dir())
             })
     }
 }
@@ -300,9 +300,9 @@ fn watch_names(
     Some(monitor)
 }
 
-/// Monitors `directory` and calls `changed` when an entry named in
+/// Monitors `directory` and calls `changed` when a directory named in
 /// `children` is created, or moved or renamed into it, and when `directory`
-/// itself is deleted or unmounted.
+/// itself is deleted or unmounted. A file with one of those names is ignored.
 fn watch_children(
     directory: &Path,
     children: Vec<OsString>,
@@ -312,8 +312,11 @@ fn watch_children(
     let directory = directory.to_path_buf();
     monitor.connect_changed(move |_, file, other, event| {
         let named = |file: Option<&gio::File>| {
-            file.and_then(|file| file.basename())
-                .is_some_and(|name| children.iter().any(|child| name.as_os_str() == child))
+            file.and_then(|file| file.path()).is_some_and(|path| {
+                path.file_name()
+                    .is_some_and(|name| children.iter().any(|child| name == child))
+                    && path.is_dir()
+            })
         };
         let appears = match event {
             gio::FileMonitorEvent::Created | gio::FileMonitorEvent::MovedIn => named(Some(file)),
@@ -488,6 +491,33 @@ mod tests {
         assert_eq!(raw.config.cosmic_show_minimize, Some(false));
 
         drop(watcher);
+        let _ = std::fs::remove_dir_all(home);
+    }
+
+    #[test]
+    fn a_file_in_place_of_a_directory_is_not_waited_for_again() {
+        let home = temp_home("file-in-place");
+        std::fs::write(home.join("cosmic"), "x").unwrap();
+        let context = glib::MainContext::new();
+        let notified = context
+            .with_thread_default(|| {
+                let count = Rc::new(std::cell::Cell::new(0));
+                let counter = count.clone();
+                let notify: Rc<dyn Fn()> = Rc::new(move || counter.set(counter.get() + 1));
+                let files = FileWatch::start(&home, &notify);
+                // A file created with the name of a missing directory.
+                std::fs::remove_file(home.join("cosmic")).unwrap();
+                std::fs::write(home.join("cosmic"), "y").unwrap();
+                let deadline = std::time::Instant::now() + QUIET;
+                while std::time::Instant::now() < deadline {
+                    while context.iteration(false) {}
+                    thread::sleep(Duration::from_millis(10));
+                }
+                drop(files);
+                count.get()
+            })
+            .unwrap();
+        assert_eq!(notified, 0);
         let _ = std::fs::remove_dir_all(home);
     }
 

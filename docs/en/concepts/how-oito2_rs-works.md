@@ -27,7 +27,7 @@ The result is a `RawSettings`. See [Settings sources](../reference/settings-sour
 1. On native Linux, the desktop environment is detected from the session variables.
 2. The window control style follows the platform and the desktop (Breeze on KDE, Xfwm on Xfce, COSMIC on COSMIC, GNOME on the other Linux desktops, Windows and macOS styles on those systems, none on the web and on touch systems).
 3. The button layout comes from the desktop's own store, or the style's default.
-4. The accent, high contrast and color scheme come from the desktop's store first, then from the system value, with each desktop's fallbacks.
+4. The accent and color scheme come from the settings portal first, then from the desktop's store; high contrast comes from the system value or the desktop's store. Each desktop has its own fallbacks.
 
 `SystemSettings::fallback(platform, desktop)` gives the same result with nothing read. See [Composition rules](../architecture/composition.md).
 

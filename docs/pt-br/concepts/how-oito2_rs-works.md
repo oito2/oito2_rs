@@ -27,7 +27,7 @@ O resultado é um `RawSettings`. Veja [Fontes das configurações](../reference/
 1. No Linux nativo, o ambiente de desktop é detectado pelas variáveis de sessão.
 2. O estilo dos controles da janela segue a plataforma e o desktop (Breeze no KDE, Xfwm no Xfce, COSMIC no COSMIC, GNOME nos demais desktops Linux, os estilos do Windows e do macOS nesses sistemas, nenhum na web e em sistemas touch).
 3. O layout dos botões vem do armazenamento do próprio desktop, ou do padrão do estilo.
-4. O destaque, o alto contraste e o esquema de cores vêm primeiro do armazenamento do desktop, depois do valor do sistema, com os fallbacks de cada desktop.
+4. O destaque e o esquema de cores vêm primeiro do portal de configurações, depois do armazenamento do desktop; o alto contraste vem do valor do sistema ou do armazenamento do desktop. Cada desktop tem seus próprios fallbacks.
 
 `SystemSettings::fallback(platform, desktop)` dá o mesmo resultado sem nada lido. Veja [Regras de composição](../architecture/composition.md).
 

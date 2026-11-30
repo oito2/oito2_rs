@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **Breaking:** the re-exported `SystemSettings` gains `reduce_motion`, `text_scale_factor` and `cursor_size` and no longer implements `Eq` (see the `oito2_foundation` changelog). `read_system_settings` reports them as `None` until the readers provide them.
 
+### Fixed
+
+- Linux `watch`: a file with the name of a configuration directory that doesn't exist yet no longer makes the watcher rebuild its monitors over and over.
+
 ## [0.1.1] - 2026-11-17
 
 ### Changed

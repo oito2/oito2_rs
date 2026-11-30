@@ -43,9 +43,11 @@ In every format, unknown entries are ignored, each button is kept only at its fi
 
 ## Accent Color
 
-- **KDE:** `AccentColor` of `kdeglobals` (`r,g,b`, stored as `#RRGGBB`).
-- **Other Linux desktops:** `org.gnome.desktop.interface accent-color`, when it is one of the nine palette names (`blue` `#3584E4`, `teal` `#2190A4`, `green` `#3A944A`, `yellow` `#C88800`, `orange` `#ED5B00`, `red` `#E62D42`, `pink` `#D56199`, `purple` `#9141AC`, `slate` `#6F8396`).
-- **Then, and on other platforms:** the system accent (`raw.system_accent`).
+- **Linux, first:** the settings portal's `accent-color` (`raw.system_accent`).
+- **KDE, without a portal accent:** `AccentColor` of `kdeglobals` (`r,g,b`, stored as `#RRGGBB`).
+- **GNOME, without a portal accent:** `org.gnome.desktop.interface accent-color`, when it is one of the nine palette names (`blue` `#3584E4`, `teal` `#2190A4`, `green` `#3A944A`, `yellow` `#C88800`, `orange` `#ED5B00`, `red` `#E62D42`, `pink` `#D56199`, `purple` `#9141AC`, `slate` `#6F8396`).
+- **Other Linux desktops:** no accent beyond the portal. They may install the GNOME schema without using it, so its key is not read there.
+- **Other platforms:** the system accent (`raw.system_accent`).
 
 ## High Contrast
 

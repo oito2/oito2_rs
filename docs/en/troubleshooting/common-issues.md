@@ -12,7 +12,7 @@ The GLib development files or `pkg-config` are missing. Install them (see [Insta
 
 - The portal values need a D-Bus session bus and a running `xdg-desktop-portal` with a backend for the desktop (`xdg-desktop-portal-gnome`, `-kde`, `-gtk`, ...). Without them the portal keys stay unset.
 - `color-scheme` 0 means "no preference": the composition then uses the desktop's own store (see [Composition rules](../architecture/composition.md#color-scheme)). On Xfce and LXQt the portal is the only source.
-- An accent is reported only when the desktop has one: GNOME 47+ (`accent-color`), KDE (`AccentColor`) or a portal that implements `accent-color`.
+- An accent is reported only when the desktop has one: a portal that implements `accent-color`, or without it GNOME 47+ (`accent-color`) or KDE (`AccentColor`). Other desktops (COSMIC, Xfce, Cinnamon, MATE, LXQt...) have no accent without the portal.
 
 ## Linux: values missing inside Flatpak
 

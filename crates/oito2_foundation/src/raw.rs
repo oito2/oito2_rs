@@ -76,8 +76,9 @@ pub struct RawSettings {
     /// Values from `kwinrc`, `kdeglobals`, `xfwm4.xml` and the COSMIC
     /// settings.
     pub config: ConfigValues,
-    /// The accent color of the toolkit or system (the settings portal on
-    /// Linux), as `#RRGGBB`.
+    /// The accent color of the system as `#RRGGBB`: the settings portal's
+    /// `accent-color` on Linux, where it wins over the desktop stores, and
+    /// the system accent on Windows and macOS.
     pub system_accent: Option<String>,
     /// Whether the system asks for high contrast.
     pub system_high_contrast: bool,
