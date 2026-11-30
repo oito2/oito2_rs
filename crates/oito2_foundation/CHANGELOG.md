@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `SystemSettings` fields `reduce_motion` (`Option<bool>`), `text_scale_factor` (`Option<f64>`) and `cursor_size` (`Option<u32>`), serialized as `reduceMotion`, `textScaleFactor` and `cursorSize`. They are `None` in `fallback` and, until the readers provide them, in `compose`.
+
+### Changed
+
+- **Breaking:** `SystemSettings` no longer implements `Eq` (it holds an `f64`), and code that builds it with a struct literal must set the new fields.
+- Parity fixture updated to `oito2_ui` `2f0271b`.
+
 ## [0.1.1] - 2026-11-17
 
 ### Changed

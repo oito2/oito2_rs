@@ -7,4 +7,4 @@ this crate implements. They are compared with `oito2_ui@main` by the weekly
 
 | File | Source commit | Copied on |
 |---|---|---|
-| `foundation.json`, `manifest.json` | `c8763f3` | 2026-11-10 |
+| `foundation.json`, `manifest.json` | `2f0271b` | 2026-11-30 |

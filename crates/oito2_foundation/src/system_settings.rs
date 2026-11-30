@@ -23,9 +23,9 @@ use crate::{
 };
 
 /// The operating system preferences that shape an OITO2 app: platform,
-/// desktop environment, window controls, accent color, color scheme and
-/// contrast.
-#[derive(Debug, Clone, PartialEq, Eq)]
+/// desktop environment, window controls, accent color, color scheme,
+/// contrast, motion, text scale and cursor size.
+#[derive(Debug, Clone, PartialEq)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 #[cfg_attr(feature = "serde", serde(rename_all = "camelCase"))]
 pub struct SystemSettings {
@@ -45,6 +45,17 @@ pub struct SystemSettings {
     pub color_scheme: Option<ColorScheme>,
     /// Whether the system asks for high contrast.
     pub high_contrast: bool,
+    /// Whether the system asks for reduced motion, or `None` when it is
+    /// unknown. True when the user turned animations off or asked for
+    /// reduced motion in the system settings.
+    pub reduce_motion: Option<bool>,
+    /// The factor the system scales text by, or `None` when it is unknown;
+    /// 1.0 is text at its normal size. This is the system preference as
+    /// read; a toolkit may already apply it to the text it draws.
+    pub text_scale_factor: Option<f64>,
+    /// The mouse cursor size in logical pixels, or `None` when it is unknown
+    /// or left to the cursor theme's default.
+    pub cursor_size: Option<u32>,
 }
 
 impl SystemSettings {
@@ -54,8 +65,8 @@ impl SystemSettings {
     /// [`DesktopEnvironment::Unknown`] when `None`; elsewhere it is `None`.
     /// The control style and button layout follow
     /// [`WindowControlStyle::resolve`] and [`WindowButtonLayout::default_for`];
-    /// there is no accent color, no color scheme preference, and high
-    /// contrast is off.
+    /// there is no accent color, no color scheme preference, high contrast
+    /// is off, and motion, text scale and cursor size are unknown.
     pub fn fallback(platform: Platform, desktop_environment: Option<DesktopEnvironment>) -> Self {
         let environment = if platform.is_linux() && platform.is_desktop_native() {
             Some(desktop_environment.unwrap_or(DesktopEnvironment::Unknown))
@@ -71,6 +82,9 @@ impl SystemSettings {
             accent_color: None,
             color_scheme: None,
             high_contrast: false,
+            reduce_motion: None,
+            text_scale_factor: None,
+            cursor_size: None,
         }
     }
 
@@ -98,6 +112,7 @@ impl SystemSettings {
     ///
     /// Outside native Linux only the system accent, high contrast and color
     /// scheme count; everything else follows [`SystemSettings::fallback`].
+    /// Motion, text scale and cursor size are not read yet and stay `None`.
     pub fn compose(raw: &RawSettings, platform: Platform) -> Self {
         let environment = if platform.is_linux() && platform.is_desktop_native() {
             Some(DesktopEnvironment::detect(
@@ -126,6 +141,9 @@ impl SystemSettings {
             },
             high_contrast: raw.system_high_contrast
                 || environment.is_some_and(|environment| linux_high_contrast(raw, environment)),
+            reduce_motion: None,
+            text_scale_factor: None,
+            cursor_size: None,
         }
     }
 }
@@ -247,7 +265,10 @@ mod tests {
                 "windowButtonLayout": { "leading": [], "trailing": ["minimize", "maximize", "close"] },
                 "accentColor": null,
                 "colorScheme": null,
-                "highContrast": false
+                "highContrast": false,
+                "reduceMotion": null,
+                "textScaleFactor": null,
+                "cursorSize": null
             })
         );
         let back: SystemSettings = serde_json::from_value(json).unwrap();

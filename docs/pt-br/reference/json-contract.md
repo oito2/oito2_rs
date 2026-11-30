@@ -58,7 +58,10 @@ Com a feature `serde`, os tipos são serializados no JSON que os plugins Tauri d
   "windowButtonLayout": { "leading": [], "trailing": ["minimize", "maximize", "close"] },
   "accentColor": "#3584E4",
   "colorScheme": "dark",
-  "highContrast": false
+  "highContrast": false,
+  "reduceMotion": null,
+  "textScaleFactor": null,
+  "cursorSize": null
 }
 ```
 

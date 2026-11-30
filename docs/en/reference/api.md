@@ -26,7 +26,7 @@ The full documentation with every signature is on docs.rs (`cargo doc --open` in
 | `ConfigValues` | struct | The values of the desktop configuration files |
 | `SettingValue` | enum | A GSettings value: `Text(String)` or `Flag(bool)` |
 | `raw::schemas`, `raw::files`, `raw::GSETTINGS_KEYS` | consts | The schemas, keys and files the readers use |
-| `SystemSettings` | struct | `{ platform, desktop_environment, window_control_style, window_button_layout, accent_color, color_scheme, high_contrast }`; `fallback`, `compose` |
+| `SystemSettings` | struct | `{ platform, desktop_environment, window_control_style, window_button_layout, accent_color, color_scheme, high_contrast, reduce_motion, text_scale_factor, cursor_size }`; `fallback`, `compose` |
 
 ## `oito2_settings`
 

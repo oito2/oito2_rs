@@ -224,6 +224,21 @@ fn fallback_settings_match() {
             flag(result, "highContrast"),
             "{case}"
         );
+        assert_eq!(
+            settings.reduce_motion,
+            result["reduceMotion"].as_bool(),
+            "{case}"
+        );
+        assert_eq!(
+            settings.text_scale_factor,
+            result["textScaleFactor"].as_f64(),
+            "{case}"
+        );
+        assert_eq!(
+            settings.cursor_size.map(u64::from),
+            result["cursorSize"].as_u64(),
+            "{case}"
+        );
     }
 }
 

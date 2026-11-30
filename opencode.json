@@ -1,6 +1,18 @@
 {
   "$schema": "https://opencode.ai/config.json",
   "instructions": [
-    ".instructions/PROJECT.md"
+    "/srv/workspace/MyProjects/DevNotes/oito2_rs/PROJECT.md"
+  ],
+  "permissions": [
+    {
+      "action": "external_directory",
+      "effect": "allow",
+      "resource": "/srv/workspace/MyProjects/DevNotes/oito2_rs/*"
+    },
+    {
+      "action": "edit",
+      "effect": "allow",
+      "resource": "/srv/workspace/MyProjects/DevNotes/oito2_rs/*"
+    }
   ]
 }

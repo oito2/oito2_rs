@@ -58,7 +58,10 @@ With the `serde` feature, the types serialize to the JSON the oito2 Tauri plugin
   "windowButtonLayout": { "leading": [], "trailing": ["minimize", "maximize", "close"] },
   "accentColor": "#3584E4",
   "colorScheme": "dark",
-  "highContrast": false
+  "highContrast": false,
+  "reduceMotion": null,
+  "textScaleFactor": null,
+  "cursorSize": null
 }
 ```
 

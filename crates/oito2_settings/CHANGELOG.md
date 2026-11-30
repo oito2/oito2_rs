@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **Breaking:** the re-exported `SystemSettings` gains `reduce_motion`, `text_scale_factor` and `cursor_size` and no longer implements `Eq` (see the `oito2_foundation` changelog). `read_system_settings` reports them as `None` until the readers provide them.
+
 ## [0.1.1] - 2026-11-17
 
 ### Changed
