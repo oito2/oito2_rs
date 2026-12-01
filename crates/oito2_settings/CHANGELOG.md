@@ -7,9 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-01
+
 ### Changed
 
 - **Breaking:** the re-exported `SystemSettings`, `RawSettings` and `SettingValue` gain new fields and variants and no longer implement `Eq` (see the `oito2_foundation` changelog).
+- **Breaking:** `Error` is `#[non_exhaustive]`, so a `match` on it needs a `_` arm; the re-exported `Platform`, `RawSettings`, `ConfigValues`, `SystemSettings` and `SettingValue` are too (see the `oito2_foundation` changelog).
 - Linux: the reader collects reduced motion, text scale and cursor size: `XDG_SESSION_TYPE`, integer and double GSettings keys (`SettingValue::Int`, `SettingValue::Double`) of the GNOME, Cinnamon and MATE schemas, `kcmfonts`, `kcminputrc`, `AnimationDurationFactor` of `kdeglobals`, Xfce's `xsettings.xml`, COSMIC's `cursor_size`, LXQt's `session.conf` and the portal's `reduced-motion`. `watch` follows the new schemas (including `org.cinnamon.desktop.interface` and `org.mate.interface`) and files.
 - Linux: the settings portal is read in one `ReadAll` call, on a thread of its own while GSettings and the configuration files are read, with a 1 s timeout instead of up to two 500 ms calls per key; a portal that doesn't answer in time leaves every portal value missing until it reports a change. When several portal backends report the appearance namespace, the first one with a key wins.
 - Windows: reduced motion from `UISettings.AnimationsEnabled` and the text scale factor from `UISettings.TextScaleFactor`; `watch` also follows `TextScaleFactorChanged` and, where Windows has it, `AnimationsEnabledChanged`.
@@ -44,6 +47,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `examples/print_settings.rs`, which with the `watch` feature also prints every change.
 - `watch` and `SettingsWatcher` (feature `watch`), on Linux, Windows and macOS. Linux: GSettings signals, file monitors on the configuration directories and the portal's `SettingChanged` signal on a GLib main context of the watcher's own thread, so no application main loop is needed; one callback per burst of changes (150 ms debounce), only when the settings differ; stops on drop. Windows: the `UISettings.ColorValuesChanged` and `AccessibilitySettings.HighContrastChanged` events. macOS: the `NSSystemColorsDidChangeNotification`, `AppleInterfaceThemeChangedNotification` (distributed) and `NSWorkspaceAccessibilityDisplayOptionsDidChangeNotification` notifications, delivered through the application's main run loop. Other platforms return `Error::Unsupported`.
 
-[Unreleased]: https://github.com/oito2/oito2_rs/compare/v0.1.1...HEAD
+[Unreleased]: https://github.com/oito2/oito2_rs/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/oito2/oito2_rs/compare/v0.1.1...v0.2.0
 [0.1.1]: https://github.com/oito2/oito2_rs/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/oito2/oito2_rs/releases/tag/v0.1.0

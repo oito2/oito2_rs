@@ -10,7 +10,7 @@ Part of [oito2_rs](https://github.com/oito2/oito2_rs). The values are composed w
 
 ```toml
 [dependencies]
-oito2_settings = { version = "0.1", features = ["watch"] }
+oito2_settings = { version = "0.2", features = ["watch"] }
 ```
 
 ```rust,no_run

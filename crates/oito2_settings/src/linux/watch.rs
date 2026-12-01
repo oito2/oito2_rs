@@ -458,9 +458,10 @@ mod tests {
     /// returns it and the receiver of its callbacks.
     fn watch_home(home: &Path) -> (SettingsWatcher, Receiver<RawSettings>) {
         let read_home = home.to_path_buf();
-        let read: Read = Box::new(move || RawSettings {
-            config: crate::config::read_config(&read_home),
-            ..Default::default()
+        let read: Read = Box::new(move || {
+            let mut raw = RawSettings::default();
+            raw.config = crate::config::read_config(&read_home);
+            raw
         });
         let (sent, received) = mpsc::channel();
         let on_change: OnChange = Box::new(move |raw| {

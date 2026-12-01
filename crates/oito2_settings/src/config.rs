@@ -61,26 +61,26 @@ pub fn read_config(home: &Path) -> ConfigValues {
     let lxqt_session = read(home, files::LXQT_SESSION).unwrap_or_default();
     let cosmic_flag = |relative| read(home, relative).and_then(|content| cosmic_bool(&content));
     let decoration = "org.kde.kdecoration2";
-    ConfigValues {
-        kwin_buttons_on_left: ini_value(&kwinrc, decoration, "ButtonsOnLeft"),
-        kwin_buttons_on_right: ini_value(&kwinrc, decoration, "ButtonsOnRight"),
-        kde_accent_color: ini_value(&kdeglobals, "General", "AccentColor")
-            .and_then(|value| kde_color(&value)),
-        kde_color_scheme: ini_value(&kdeglobals, "General", "ColorScheme"),
-        kde_look_and_feel_package: ini_value(&kdeglobals, "KDE", "LookAndFeelPackage"),
-        xfwm_button_layout: xfconf_property(&xfwm, "button_layout"),
-        cosmic_show_minimize: cosmic_flag(files::COSMIC_MINIMIZE),
-        cosmic_show_maximize: cosmic_flag(files::COSMIC_MAXIMIZE),
-        cosmic_is_dark: cosmic_flag(files::COSMIC_DARK),
-        kde_animation_duration_factor: ini_value(&kdeglobals, "KDE", "AnimationDurationFactor"),
-        kde_force_font_dpi: ini_value(&kcmfonts, "General", "forceFontDPI"),
-        kde_cursor_size: ini_value(&kcminputrc, "Mouse", "cursorSize"),
-        xfce_dpi: xfconf_property(&xsettings, "DPI"),
-        xfce_cursor_size: xfconf_property(&xsettings, "CursorThemeSize"),
-        cosmic_cursor_size: read(home, files::COSMIC_CURSOR_SIZE)
-            .and_then(|content| cosmic_optional_int(&content)),
-        lxqt_cursor_size: ini_value(&lxqt_session, "Mouse", "cursor_size"),
-    }
+    let mut values = ConfigValues::default();
+    values.kwin_buttons_on_left = ini_value(&kwinrc, decoration, "ButtonsOnLeft");
+    values.kwin_buttons_on_right = ini_value(&kwinrc, decoration, "ButtonsOnRight");
+    values.kde_accent_color =
+        ini_value(&kdeglobals, "General", "AccentColor").and_then(|value| kde_color(&value));
+    values.kde_color_scheme = ini_value(&kdeglobals, "General", "ColorScheme");
+    values.kde_look_and_feel_package = ini_value(&kdeglobals, "KDE", "LookAndFeelPackage");
+    values.xfwm_button_layout = xfconf_property(&xfwm, "button_layout");
+    values.cosmic_show_minimize = cosmic_flag(files::COSMIC_MINIMIZE);
+    values.cosmic_show_maximize = cosmic_flag(files::COSMIC_MAXIMIZE);
+    values.cosmic_is_dark = cosmic_flag(files::COSMIC_DARK);
+    values.kde_animation_duration_factor = ini_value(&kdeglobals, "KDE", "AnimationDurationFactor");
+    values.kde_force_font_dpi = ini_value(&kcmfonts, "General", "forceFontDPI");
+    values.kde_cursor_size = ini_value(&kcminputrc, "Mouse", "cursorSize");
+    values.xfce_dpi = xfconf_property(&xsettings, "DPI");
+    values.xfce_cursor_size = xfconf_property(&xsettings, "CursorThemeSize");
+    values.cosmic_cursor_size =
+        read(home, files::COSMIC_CURSOR_SIZE).and_then(|content| cosmic_optional_int(&content));
+    values.lxqt_cursor_size = ini_value(&lxqt_session, "Mouse", "cursor_size");
+    values
 }
 
 #[cfg(any(feature = "watch", test))]

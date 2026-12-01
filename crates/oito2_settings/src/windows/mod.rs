@@ -55,12 +55,11 @@ pub fn read() -> RawSettings {
         .as_ref()
         .and_then(|settings| settings.TextScaleFactor().ok())
         .filter(|factor| *factor > 0.0);
-    RawSettings {
-        system_accent,
-        system_high_contrast,
-        color_scheme,
-        system_reduce_motion,
-        system_text_scale_factor,
-        ..Default::default()
-    }
+    let mut raw = RawSettings::default();
+    raw.system_accent = system_accent;
+    raw.system_high_contrast = system_high_contrast;
+    raw.color_scheme = color_scheme;
+    raw.system_reduce_motion = system_reduce_motion;
+    raw.system_text_scale_factor = system_text_scale_factor;
+    raw
 }

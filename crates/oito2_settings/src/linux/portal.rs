@@ -221,10 +221,8 @@ mod tests {
 
     #[test]
     fn applies_only_the_reported_values() {
-        let mut raw = RawSettings {
-            system_high_contrast: true,
-            ..Default::default()
-        };
+        let mut raw = RawSettings::default();
+        raw.system_high_contrast = true;
         Appearance {
             reduce_motion: Some(true),
             ..Default::default()

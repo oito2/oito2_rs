@@ -23,6 +23,7 @@ use crate::{DesktopEnvironment, Platform};
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 #[cfg_attr(feature = "serde", serde(rename_all = "lowercase"))]
+#[non_exhaustive]
 pub enum WindowControlStyle {
     /// Round buttons on a neutral background, as in GNOME and its relatives.
     Gnome,

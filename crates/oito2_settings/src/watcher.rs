@@ -174,9 +174,10 @@ mod tests {
     ) {
         let desktop = Arc::new(Mutex::new("GNOME".to_owned()));
         let current = desktop.clone();
-        let read: Read = Box::new(move || RawSettings {
-            xdg_current_desktop: Some(current.lock().unwrap().clone()),
-            ..Default::default()
+        let read: Read = Box::new(move || {
+            let mut raw = RawSettings::default();
+            raw.xdg_current_desktop = Some(current.lock().unwrap().clone());
+            raw
         });
         let (sent, received) = mpsc::channel();
         let on_change: OnChange = Box::new(move |raw| {

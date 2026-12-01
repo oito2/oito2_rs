@@ -40,6 +40,25 @@ The full documentation with every signature is on docs.rs (`cargo doc --open` in
 | `foundation` | re-export | The whole `oito2_foundation` crate |
 | `RawSettings`, `SystemSettings`, `Platform`, `ColorScheme`, `ConfigValues`, `SettingValue` | re-exports | From `oito2_foundation` |
 
+## Non-Exhaustive Types
+
+These types are `#[non_exhaustive]`, so a later release can add a variant or a field without breaking code that uses them:
+
+- Enums: `OperatingSystem`, `DesktopEnvironment`, `WindowControlStyle`, `DecorationMode`, `AccentColor`, `SettingValue` and `oito2_settings::Error`. A `match` on them outside the crate needs a `_` arm.
+- Structs: `Platform`, `RawSettings`, `ConfigValues`, `SystemSettings`, `ParseDecorationModeError` and `InvalidPositionError`. Outside the crate they can't be built with a struct literal, `..Default::default()` included: start from a constructor (`Platform::new`, `RawSettings::default()`, `ConfigValues::default()`, `SystemSettings::fallback`) and set the public fields.
+
+```rust
+use oito2_foundation::{DesktopEnvironment, OperatingSystem, Platform, SystemSettings};
+
+let mut settings = SystemSettings::fallback(
+    Platform::new(OperatingSystem::Linux, false),
+    Some(DesktopEnvironment::Kde),
+);
+settings.high_contrast = true;
+```
+
+`ColorScheme`, `Density`, `WindowButton` and `WindowButtonLayout` are closed sets and stay exhaustive.
+
 ## Features
 
 | Crate | Feature | Default | Effect |

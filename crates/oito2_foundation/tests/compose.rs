@@ -30,10 +30,9 @@ const CLOSE: WindowButton = WindowButton::Close;
 
 /// Raw settings for a session on `desktop`, with nothing else read.
 fn raw(desktop: &str) -> RawSettings {
-    RawSettings {
-        xdg_current_desktop: Some(desktop.to_owned()),
-        ..Default::default()
-    }
+    let mut raw = RawSettings::default();
+    raw.xdg_current_desktop = Some(desktop.to_owned());
+    raw
 }
 
 /// Adds the string `value` of `key` in `schema`.

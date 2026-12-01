@@ -39,7 +39,7 @@ Ou no `Cargo.toml`:
 
 ```toml
 [dependencies]
-oito2_settings = { version = "0.1", features = ["watch"] }
+oito2_settings = { version = "0.2", features = ["watch"] }
 ```
 
 ### Features

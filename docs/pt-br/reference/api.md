@@ -40,6 +40,25 @@ A documentação completa, com todas as assinaturas, fica no docs.rs (`cargo doc
 | `foundation` | reexport | O crate `oito2_foundation` inteiro |
 | `RawSettings`, `SystemSettings`, `Platform`, `ColorScheme`, `ConfigValues`, `SettingValue` | reexports | Do `oito2_foundation` |
 
+## Tipos não exaustivos
+
+Estes tipos são `#[non_exhaustive]`, então uma versão futura pode acrescentar uma variante ou um campo sem quebrar o código que os usa:
+
+- Enums: `OperatingSystem`, `DesktopEnvironment`, `WindowControlStyle`, `DecorationMode`, `AccentColor`, `SettingValue` e `oito2_settings::Error`. Um `match` sobre eles fora do crate precisa de um braço `_`.
+- Structs: `Platform`, `RawSettings`, `ConfigValues`, `SystemSettings`, `ParseDecorationModeError` e `InvalidPositionError`. Fora do crate eles não podem ser montados com literal de struct, nem com `..Default::default()`: comece de um construtor (`Platform::new`, `RawSettings::default()`, `ConfigValues::default()`, `SystemSettings::fallback`) e atribua os campos públicos.
+
+```rust
+use oito2_foundation::{DesktopEnvironment, OperatingSystem, Platform, SystemSettings};
+
+let mut settings = SystemSettings::fallback(
+    Platform::new(OperatingSystem::Linux, false),
+    Some(DesktopEnvironment::Kde),
+);
+settings.high_contrast = true;
+```
+
+`ColorScheme`, `Density`, `WindowButton` e `WindowButtonLayout` são conjuntos fechados e continuam exaustivos.
+
 ## Features
 
 | Crate | Feature | Padrão | Efeito |

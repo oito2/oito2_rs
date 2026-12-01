@@ -30,12 +30,10 @@ use crate::RawSettings;
 /// The portal, the only source that waits on another process, is read on a
 /// thread of its own while the local stores are read.
 pub fn read() -> RawSettings {
-    let mut raw = RawSettings {
-        xdg_current_desktop: std::env::var("XDG_CURRENT_DESKTOP").ok(),
-        desktop_session: std::env::var("DESKTOP_SESSION").ok(),
-        xdg_session_type: std::env::var("XDG_SESSION_TYPE").ok(),
-        ..Default::default()
-    };
+    let mut raw = RawSettings::default();
+    raw.xdg_current_desktop = std::env::var("XDG_CURRENT_DESKTOP").ok();
+    raw.desktop_session = std::env::var("DESKTOP_SESSION").ok();
+    raw.xdg_session_type = std::env::var("XDG_SESSION_TYPE").ok();
     let appearance = std::thread::scope(|scope| {
         let portal = std::thread::Builder::new()
             .name("oito2-settings-portal".into())

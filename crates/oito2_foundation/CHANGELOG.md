@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-01
+
 ### Added
 
 - `SystemSettings` fields `reduce_motion` (`Option<bool>`), `text_scale_factor` (`Option<f64>`) and `cursor_size` (`Option<u32>`), serialized as `reduceMotion`, `textScaleFactor` and `cursorSize`. They are `None` in `fallback`; `compose` follows the rules of `oito2_ui_settings` on each Linux desktop (GSettings of the GNOME family, Cinnamon and MATE; `kdeglobals`, `kcmfonts` and `kcminputrc` on KDE; `xsettings.xml` on Xfce; COSMIC's and LXQt's cursor size; the portal's `reduced-motion`) and uses the system values elsewhere (`system_reduce_motion`, `system_text_scale_factor`; the cursor size is `None`).
@@ -18,6 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **Breaking:** `SystemSettings`, `RawSettings` and `SettingValue` no longer implement `Eq` (they hold an `f64`); code that builds `SystemSettings` with a struct literal must set the new fields, and a `match` on `SettingValue` must cover the new variants.
 - **Breaking:** `raw::files::ALL` is a slice (`&[&str]`) instead of an array, so adding a file no longer changes its type.
+- **Breaking:** `OperatingSystem`, `DesktopEnvironment`, `WindowControlStyle`, `DecorationMode`, `AccentColor`, `SettingValue`, `Platform`, `RawSettings`, `ConfigValues`, `SystemSettings`, `ParseDecorationModeError` and `InvalidPositionError` are `#[non_exhaustive]`, so later releases can add variants and fields without breaking code. A `match` on these enums outside the crate needs a `_` arm, and these structs are built from `Platform::new`, `Default::default()` or `SystemSettings::fallback` with their fields set afterwards, instead of a struct literal.
 - Parity fixture updated to `oito2_ui` `2f0271b`.
 
 ### Fixed
@@ -46,6 +49,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `SystemSettings` with `fallback` and `compose`, the rules of `oito2_ui_settings` including the color scheme fallback per desktop.
 - Parity test against `tests/fixtures/foundation.json` and the composition cases of `oito2_uikit` and `oito2_ui_settings`.
 
-[Unreleased]: https://github.com/oito2/oito2_rs/compare/v0.1.1...HEAD
+[Unreleased]: https://github.com/oito2/oito2_rs/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/oito2/oito2_rs/compare/v0.1.1...v0.2.0
 [0.1.1]: https://github.com/oito2/oito2_rs/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/oito2/oito2_rs/releases/tag/v0.1.0

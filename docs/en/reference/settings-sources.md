@@ -4,6 +4,21 @@
 
 # Settings Sources
 
+## Summary
+
+Where each `SystemSettings` value comes from on each system; the sections below list every key, file and API.
+
+| Setting | Linux | Windows | macOS |
+|---|---|---|---|
+| `desktop_environment` | `XDG_CURRENT_DESKTOP`, `DESKTOP_SESSION` | — | — |
+| `window_button_layout` | GSettings, `kwinrc`, `xfwm4.xml`, COSMIC files | Platform default | Platform default |
+| `accent_color` | Portal, `kdeglobals` (KDE), GSettings (GNOME) | `UISettings` | `NSColor` |
+| `color_scheme` | Portal, GSettings, `kdeglobals`, COSMIC file | `UISettings` | `AppleInterfaceStyle` |
+| `high_contrast` | Portal, GSettings, `kdeglobals` | `AccessibilitySettings` | `NSWorkspace` |
+| `reduce_motion` | Portal, GSettings, `kdeglobals` | `UISettings` | `NSWorkspace` |
+| `text_scale_factor` | GSettings, `kcmfonts`, `xsettings.xml` | `UISettings` | `None` |
+| `cursor_size` | GSettings, `kcminputrc`, `xsettings.xml`, COSMIC and LXQt files | `None` | `None` |
+
 ## Linux — Session
 
 | Variable | `RawSettings` field |

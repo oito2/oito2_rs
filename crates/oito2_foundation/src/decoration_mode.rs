@@ -22,6 +22,7 @@ use std::str::FromStr;
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 #[cfg_attr(feature = "serde", serde(rename_all = "kebab-case"))]
+#[non_exhaustive]
 pub enum DecorationMode {
     /// The system title bar and frame.
     Native,
@@ -70,6 +71,7 @@ impl fmt::Display for DecorationMode {
 /// The error of parsing a [`DecorationMode`] from a name it doesn't have.
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
 #[error("decoration mode `{name}`")]
+#[non_exhaustive]
 pub struct ParseDecorationModeError {
     /// The rejected name, trimmed and lowercased.
     pub name: String,

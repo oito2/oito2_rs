@@ -50,11 +50,10 @@ pub fn read() -> RawSettings {
     } else {
         ColorScheme::Light
     });
-    RawSettings {
-        system_accent,
-        system_high_contrast,
-        color_scheme,
-        system_reduce_motion,
-        ..Default::default()
-    }
+    let mut raw = RawSettings::default();
+    raw.system_accent = system_accent;
+    raw.system_high_contrast = system_high_contrast;
+    raw.color_scheme = color_scheme;
+    raw.system_reduce_motion = system_reduce_motion;
+    raw
 }

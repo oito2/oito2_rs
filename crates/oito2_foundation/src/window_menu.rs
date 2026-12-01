@@ -28,6 +28,7 @@ pub fn supported() -> bool {
 /// The error of a window menu position outside a plausible window.
 #[derive(Debug, Clone, Copy, PartialEq, thiserror::Error)]
 #[error("menu position ({x}, {y})")]
+#[non_exhaustive]
 pub struct InvalidPositionError {
     /// The rejected horizontal coordinate.
     pub x: f64,

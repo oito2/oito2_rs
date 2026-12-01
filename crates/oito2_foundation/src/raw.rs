@@ -23,6 +23,7 @@ use crate::ColorScheme;
 #[derive(Debug, Clone, PartialEq)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 #[cfg_attr(feature = "serde", serde(untagged))]
+#[non_exhaustive]
 pub enum SettingValue {
     /// A string value.
     Text(String),
@@ -38,6 +39,7 @@ pub enum SettingValue {
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 #[cfg_attr(feature = "serde", serde(default, rename_all = "camelCase"))]
+#[non_exhaustive]
 pub struct ConfigValues {
     /// `ButtonsOnLeft` of `[org.kde.kdecoration2]` in `kwinrc`.
     pub kwin_buttons_on_left: Option<String>,
@@ -85,6 +87,7 @@ pub struct ConfigValues {
 #[derive(Debug, Clone, Default, PartialEq)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 #[cfg_attr(feature = "serde", serde(default, rename_all = "camelCase"))]
+#[non_exhaustive]
 pub struct RawSettings {
     /// `XDG_CURRENT_DESKTOP`.
     pub xdg_current_desktop: Option<String>,

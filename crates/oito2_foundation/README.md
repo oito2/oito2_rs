@@ -10,7 +10,7 @@ Part of [oito2_rs](https://github.com/oito2/oito2_rs). The rules mirror the [oit
 
 ```toml
 [dependencies]
-oito2_foundation = "0.1"
+oito2_foundation = "0.2"
 ```
 
 ```rust
@@ -29,10 +29,8 @@ assert!(layout.trailing.is_empty());
 let linux = Platform::new(OperatingSystem::Linux, false);
 let fallback = SystemSettings::fallback(linux, Some(desktop));
 assert_eq!(fallback.window_control_style, WindowControlStyle::Gnome);
-let raw = RawSettings {
-    xdg_current_desktop: Some("KDE".into()),
-    ..Default::default()
-};
+let mut raw = RawSettings::default();
+raw.xdg_current_desktop = Some("KDE".into());
 let settings = SystemSettings::compose(&raw, linux);
 assert_eq!(settings.desktop_environment, Some(DesktopEnvironment::Kde));
 ```

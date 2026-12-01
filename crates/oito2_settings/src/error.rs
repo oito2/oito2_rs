@@ -17,6 +17,7 @@
 
 /// An error of the settings readers and watchers.
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
+#[non_exhaustive]
 pub enum Error {
     /// The requested operation is not supported on this platform.
     #[error("unsupported: {0}")]

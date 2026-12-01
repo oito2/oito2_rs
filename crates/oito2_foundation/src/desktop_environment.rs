@@ -22,6 +22,7 @@ use core::fmt;
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 #[cfg_attr(feature = "serde", serde(rename_all = "lowercase"))]
+#[non_exhaustive]
 pub enum DesktopEnvironment {
     /// GNOME, including Ubuntu's and Pop!_OS's GNOME sessions.
     Gnome,
