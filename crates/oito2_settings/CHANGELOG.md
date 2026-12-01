@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Linux `watch`: configuration files that are symbolic links, as with dotfiles managed by GNU Stow, chezmoi or home-manager, are followed: a write to the file a link points to is reported, and when the link points elsewhere the new file is followed.
 - Linux `watch`: a file with the name of a configuration directory that doesn't exist yet no longer makes the watcher rebuild its monitors over and over.
 
 ## [0.1.1] - 2026-11-17

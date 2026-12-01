@@ -166,6 +166,11 @@ fn watch_gsettings(notify: &Rc<dyn Fn()>) -> Vec<gio::Settings> {
 /// the way appears, or a monitored directory is deleted, every monitor is
 /// rebuilt and `notify` runs, so files written together with their directory
 /// are read too.
+///
+/// A configuration file that is a symbolic link (dotfiles managed by GNU Stow,
+/// chezmoi or home-manager) also has the directory of the file it points to
+/// monitored, filtered to that file; when the link itself changes, every
+/// monitor is rebuilt so the new target is followed.
 struct FileWatch {
     home: PathBuf,
     notify: Rc<dyn Fn()>,
@@ -212,19 +217,36 @@ impl FileWatch {
             }
         });
         let mut monitors = Vec::new();
-        let mut watched = Vec::new();
+        // Watched directories with the files among their names that are
+        // symbolic links.
+        let mut watched: Vec<(PathBuf, Vec<String>)> = Vec::new();
+        // Directories of the files the links point to, with those files.
+        let mut targets: Vec<(PathBuf, Vec<String>)> = Vec::new();
         // Existing ancestors and the names of their children on the way to
         // missing directories.
         let mut waiting: Vec<(PathBuf, Vec<OsString>)> = Vec::new();
         for (directory, names) in crate::config::watched_files(&self.home) {
             if directory.is_dir() {
+                let links = links_among(&directory, &names);
+                for link in &links {
+                    if let Some((target_directory, target_name)) =
+                        link_target(&directory.join(link))
+                    {
+                        match targets.iter_mut().find(|(dir, _)| *dir == target_directory) {
+                            Some((_, names)) if names.contains(&target_name) => {}
+                            Some((_, names)) => names.push(target_name),
+                            None => targets.push((target_directory, vec![target_name])),
+                        }
+                    }
+                }
                 monitors.extend(watch_names(
                     &directory,
                     names,
+                    links.clone(),
                     self.notify.clone(),
                     rearm.clone(),
                 ));
-                watched.push(directory);
+                watched.push((directory, links));
             } else if let Some((ancestor, child)) = nearest_existing(&self.home, &directory) {
                 match waiting.iter_mut().find(|(dir, _)| *dir == ancestor) {
                     Some((_, children)) if children.contains(&child) => {}
@@ -233,6 +255,15 @@ impl FileWatch {
                 }
             }
         }
+        for (directory, names) in targets {
+            monitors.extend(watch_names(
+                &directory,
+                names,
+                Vec::new(),
+                self.notify.clone(),
+                rearm.clone(),
+            ));
+        }
         for (ancestor, children) in &waiting {
             monitors.extend(watch_children(ancestor, children.clone(), rearm.clone()));
         }
@@ -240,10 +271,18 @@ impl FileWatch {
             monitor.cancel();
         }
         // A change made before its monitor existed produced no event.
-        watched.iter().all(|directory| directory.is_dir())
-            && waiting.iter().all(|(ancestor, children)| {
-                ancestor.is_dir() && children.iter().all(|child| !ancestor.join(child).is_dir())
-            })
+        let names_of = |directory: &Path| {
+            crate::config::watched_files(&self.home)
+                .into_iter()
+                .find(|(dir, _)| dir == directory)
+                .map(|(_, names)| names)
+                .unwrap_or_default()
+        };
+        watched.iter().all(|(directory, links)| {
+            directory.is_dir() && links_among(directory, &names_of(directory)) == *links
+        }) && waiting.iter().all(|(ancestor, children)| {
+            ancestor.is_dir() && children.iter().all(|child| !ancestor.join(child).is_dir())
+        })
     }
 }
 
@@ -272,30 +311,65 @@ fn nearest_existing(home: &Path, directory: &Path) -> Option<(PathBuf, OsString)
     None
 }
 
+/// The names in `names` whose entry in `directory` is a symbolic link.
+fn links_among(directory: &Path, names: &[String]) -> Vec<String> {
+    names
+        .iter()
+        .filter(|name| directory.join(name).is_symlink())
+        .cloned()
+        .collect()
+}
+
+/// The directory and name of the regular file the symbolic link at `link`
+/// finally points to, or `None` when the link is broken or doesn't point to a
+/// file.
+fn link_target(link: &Path) -> Option<(PathBuf, String)> {
+    let target = std::fs::canonicalize(link).ok()?;
+    if !target.is_file() {
+        return None;
+    }
+    let name = target.file_name()?.to_string_lossy().into_owned();
+    Some((target.parent()?.to_path_buf(), name))
+}
+
 /// Monitors `directory`, calling `notify` when a file named in `names` is
-/// written, created, deleted or replaced, and `lost` when `directory` itself
-/// is deleted or unmounted.
+/// written, created, deleted or replaced, and `rearm` when `directory` itself
+/// is deleted or unmounted or when one of those files is, or was, a symbolic
+/// link listed in `links`, since the link may point elsewhere now.
 fn watch_names(
     directory: &Path,
     names: Vec<String>,
+    links: Vec<String>,
     notify: Rc<dyn Fn()>,
-    lost: Rc<dyn Fn()>,
+    rearm: Rc<dyn Fn()>,
 ) -> Option<gio::FileMonitor> {
     let monitor = monitor_directory(directory)?;
     let directory = directory.to_path_buf();
     // Matches writes in place and atomic replacements renamed onto the file.
     monitor.connect_changed(move |_, file, other, event| {
         if is_lost(&directory, file, event) {
-            lost();
+            rearm();
             return;
         }
-        let touches = |file: Option<&gio::File>| {
-            file.and_then(|file| file.basename())
-                .is_some_and(|name| names.iter().any(|n| name.as_os_str() == n.as_str()))
+        let touched = |file: Option<&gio::File>| {
+            file.and_then(|file| file.basename()).and_then(|name| {
+                names
+                    .iter()
+                    .find(|n| name.as_os_str() == n.as_str())
+                    .cloned()
+            })
         };
-        if touches(Some(file)) || touches(other) {
-            notify();
+        let touched: Vec<String> = [touched(Some(file)), touched(other)]
+            .into_iter()
+            .flatten()
+            .collect();
+        if touched.is_empty() {
+            return;
         }
+        let relinked = touched
+            .iter()
+            .any(|name| links.contains(name) || directory.join(name).is_symlink());
+        if relinked { rearm() } else { notify() }
     });
     Some(monitor)
 }
@@ -519,6 +593,45 @@ mod tests {
             .unwrap();
         assert_eq!(notified, 0);
         let _ = std::fs::remove_dir_all(home);
+    }
+
+    #[test]
+    fn follows_configuration_files_that_are_symbolic_links() {
+        let home = temp_home("links");
+        let dotfiles = temp_home("links-dotfiles");
+        let first = dotfiles.join("kdeglobals");
+        let second = dotfiles.join("kdeglobals-alt");
+        std::fs::write(&first, "[General]\nAccentColor=1,1,1\n").unwrap();
+        std::fs::write(&second, "[General]\nAccentColor=2,2,2\n").unwrap();
+        std::os::unix::fs::symlink(&first, home.join("kdeglobals")).unwrap();
+        let (watcher, received) = watch_home(&home);
+
+        // A write to the file the link points to is reported, in place or
+        // as an atomic replacement.
+        std::fs::write(&first, "[General]\nAccentColor=3,3,3\n").unwrap();
+        let raw = received.recv_timeout(DEADLINE).unwrap();
+        assert_eq!(raw.config.kde_accent_color.as_deref(), Some("#030303"));
+        std::fs::write(dotfiles.join("tmp"), "[General]\nAccentColor=4,4,4\n").unwrap();
+        std::fs::rename(dotfiles.join("tmp"), &first).unwrap();
+        let raw = received.recv_timeout(DEADLINE).unwrap();
+        assert_eq!(raw.config.kde_accent_color.as_deref(), Some("#040404"));
+
+        // Pointing the link elsewhere is reported and the new file followed.
+        std::fs::remove_file(home.join("kdeglobals")).unwrap();
+        std::os::unix::fs::symlink(&second, home.join("kdeglobals")).unwrap();
+        let raw = received.recv_timeout(DEADLINE).unwrap();
+        assert_eq!(raw.config.kde_accent_color.as_deref(), Some("#020202"));
+        std::fs::write(&second, "[General]\nAccentColor=5,5,5\n").unwrap();
+        let raw = received.recv_timeout(DEADLINE).unwrap();
+        assert_eq!(raw.config.kde_accent_color.as_deref(), Some("#050505"));
+
+        // The file the link left is no longer watched.
+        std::fs::write(&first, "[General]\nAccentColor=6,6,6\n").unwrap();
+        assert!(received.recv_timeout(QUIET).is_err());
+
+        drop(watcher);
+        let _ = std::fs::remove_dir_all(home);
+        let _ = std::fs::remove_dir_all(dotfiles);
     }
 
     #[test]
