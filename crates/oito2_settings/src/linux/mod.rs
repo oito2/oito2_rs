@@ -27,6 +27,8 @@ use crate::RawSettings;
 
 /// Reads every Linux source into a `RawSettings`: the session variables, the
 /// GSettings keys, the configuration files and the portal's appearance keys.
+/// The portal, the only source that waits on another process, is read on a
+/// thread of its own while the local stores are read.
 pub fn read() -> RawSettings {
     let mut raw = RawSettings {
         xdg_current_desktop: std::env::var("XDG_CURRENT_DESKTOP").ok(),
@@ -34,11 +36,21 @@ pub fn read() -> RawSettings {
         xdg_session_type: std::env::var("XDG_SESSION_TYPE").ok(),
         ..Default::default()
     };
-    gsettings::read_into(&mut raw);
-    if let Some(home) = config_home() {
-        raw.config = crate::config::read_config(&home);
-    }
-    portal::read_into(&mut raw);
+    let appearance = std::thread::scope(|scope| {
+        let portal = std::thread::Builder::new()
+            .name("oito2-settings-portal".into())
+            .spawn_scoped(scope, portal::read);
+        gsettings::read_into(&mut raw);
+        if let Some(home) = config_home() {
+            raw.config = crate::config::read_config(&home);
+        }
+        match portal {
+            Ok(portal) => portal.join().unwrap_or_default(),
+            // Without a thread the portal is read here.
+            Err(_) => portal::read(),
+        }
+    });
+    appearance.apply(&mut raw);
     raw
 }
 
