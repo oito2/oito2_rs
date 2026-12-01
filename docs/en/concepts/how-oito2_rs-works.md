@@ -15,8 +15,8 @@ system stores ──read──▶ RawSettings ──compose(platform)──▶ S
 A reader collects the values as the system stores them, without deciding anything:
 
 - **Linux** — `XDG_CURRENT_DESKTOP` and `DESKTOP_SESSION`; the GSettings keys of the GNOME, Cinnamon and MATE schemas; `kwinrc`, `kdeglobals`, `xfwm4.xml` and the COSMIC settings files under `XDG_CONFIG_HOME`; the `accent-color`, `contrast` and `color-scheme` keys of the settings portal.
-- **Windows** — the accent and background colors of `UISettings`, and the high-contrast flag of `AccessibilitySettings`.
-- **macOS** — `NSColor.controlAccentColor`, the "Increase contrast" preference and the `AppleInterfaceStyle` user default.
+- **Windows** — the accent and background colors, the animations switch and the text scale factor of `UISettings`, and the high-contrast flag of `AccessibilitySettings`.
+- **macOS** — `NSColor.controlAccentColor`, the "Increase contrast" and "Reduce motion" preferences and the `AppleInterfaceStyle` user default.
 
 The result is a `RawSettings`. See [Settings sources](../reference/settings-sources.md) for every key.
 

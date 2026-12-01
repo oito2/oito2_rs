@@ -91,16 +91,18 @@ pub fn read_system_settings() -> SystemSettings {
 /// portal, on a GLib main context of its own: it needs no main loop from the
 /// application and doesn't disturb one the application runs.
 ///
-/// On Windows it registers for the `ColorValuesChanged` event of `UISettings`
-/// (accent and light or dark theme) and the `HighContrastChanged` event of
+/// On Windows it registers for the `ColorValuesChanged` (accent and light or
+/// dark theme), `TextScaleFactorChanged` and `AnimationsEnabledChanged` events
+/// of `UISettings` and the `HighContrastChanged` event of
 /// `AccessibilitySettings`, which the Windows Runtime raises on threads of its
 /// own.
 ///
 /// On macOS it observes the `NSSystemColorsDidChangeNotification`,
 /// `AppleInterfaceThemeChangedNotification` and
 /// `NSWorkspaceAccessibilityDisplayOptionsDidChangeNotification`
-/// notifications, which are delivered through the application's main run
-/// loop: the application must run one, as every AppKit application does.
+/// notifications (the last one covers "Increase contrast" and "Reduce
+/// motion"), which are delivered through the application's main run loop:
+/// the application must run one, as every AppKit application does.
 ///
 /// # Errors
 ///

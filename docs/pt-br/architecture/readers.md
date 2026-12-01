@@ -22,6 +22,8 @@
 - `UISettings.GetColorValue(Accent)` → `system_accent`.
 - `UISettings.GetColorValue(Background)` → `color_scheme`: `Light` quando `(5·G + 2·R + B) / 8 > 128`, senão `Dark`.
 - `AccessibilitySettings.HighContrast` → `system_high_contrast`.
+- `UISettings.AnimationsEnabled` → `system_reduce_motion` (verdadeiro quando as animações estão desligadas).
+- `UISettings.TextScaleFactor` ("Tamanho do texto", de 1.0 a 2.25) → `system_text_scale_factor`.
 
 ## macOS
 
@@ -29,6 +31,7 @@
 
 - `NSColor.controlAccentColor` convertida para sRGB → `system_accent`.
 - `NSWorkspace.accessibilityDisplayShouldIncreaseContrast` → `system_high_contrast`.
+- `NSWorkspace.accessibilityDisplayShouldReduceMotion` → `system_reduce_motion`. O macOS não tem escala de texto do sistema, então `system_text_scale_factor` fica `None`.
 - `AppleInterfaceStyle` de `NSUserDefaults.standardUserDefaults` → `color_scheme`: `Dark` quando vale `Dark`, senão `Light`. O user default é lido no lugar de `NSApp.effectiveAppearance`, que exige um `NSApplication` em execução.
 
 ## Outras plataformas

@@ -76,6 +76,8 @@ Relativos a `XDG_CONFIG_HOME` (ou `$HOME/.config`); arquivos maiores que 1 MiB s
 | `UISettings.GetColorValue(UIColorType::Accent)` | `system_accent` |
 | `UISettings.GetColorValue(UIColorType::Background)` | `color_scheme` |
 | `AccessibilitySettings.HighContrast` | `system_high_contrast` |
+| `UISettings.AnimationsEnabled` (negado) | `system_reduce_motion` |
+| `UISettings.TextScaleFactor` | `system_text_scale_factor` |
 
 ## macOS
 
@@ -83,4 +85,5 @@ Relativos a `XDG_CONFIG_HOME` (ou `$HOME/.config`); arquivos maiores que 1 MiB s
 |---|---|
 | `NSColor.controlAccentColor` (sRGB) | `system_accent` |
 | `NSWorkspace.accessibilityDisplayShouldIncreaseContrast` | `system_high_contrast` |
+| `NSWorkspace.accessibilityDisplayShouldReduceMotion` | `system_reduce_motion` |
 | `AppleInterfaceStyle` de `NSUserDefaults` | `color_scheme` |

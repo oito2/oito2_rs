@@ -30,6 +30,25 @@ fn reads_and_composes_for_the_current_platform() {
     );
     let read = oito2_settings::read_system_settings();
     assert_eq!(read.platform, Platform::current());
+    assert!(
+        read.text_scale_factor.is_none_or(|factor| factor > 0.0),
+        "{read:?}"
+    );
+    assert!(read.cursor_size.is_none_or(|size| size > 0), "{read:?}");
+}
+
+#[cfg(not(target_os = "linux"))]
+#[test]
+fn has_no_cursor_size_outside_linux() {
+    assert_eq!(oito2_settings::read_system_settings().cursor_size, None);
+}
+
+#[cfg(target_os = "macos")]
+#[test]
+fn reads_reduced_motion_but_no_text_scale_on_macos() {
+    let raw = oito2_settings::read_raw_settings();
+    assert!(raw.system_reduce_motion.is_some());
+    assert_eq!(raw.system_text_scale_factor, None);
 }
 
 /// Prints what the readers see on this machine, for checking a desktop by

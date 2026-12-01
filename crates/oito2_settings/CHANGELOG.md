@@ -10,7 +10,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - **Breaking:** the re-exported `SystemSettings`, `RawSettings` and `SettingValue` gain new fields and variants and no longer implement `Eq` (see the `oito2_foundation` changelog).
-- Linux: the reader collects reduced motion, text scale and cursor size: `XDG_SESSION_TYPE`, integer and double GSettings keys (`SettingValue::Int`, `SettingValue::Double`) of the GNOME, Cinnamon and MATE schemas, `kcmfonts`, `kcminputrc`, `AnimationDurationFactor` of `kdeglobals`, Xfce's `xsettings.xml`, COSMIC's `cursor_size`, LXQt's `session.conf` and the portal's `reduced-motion`. `watch` follows the new schemas (including `org.cinnamon.desktop.interface` and `org.mate.interface`) and files. Windows and macOS report them as `None` for now.
+- Linux: the reader collects reduced motion, text scale and cursor size: `XDG_SESSION_TYPE`, integer and double GSettings keys (`SettingValue::Int`, `SettingValue::Double`) of the GNOME, Cinnamon and MATE schemas, `kcmfonts`, `kcminputrc`, `AnimationDurationFactor` of `kdeglobals`, Xfce's `xsettings.xml`, COSMIC's `cursor_size`, LXQt's `session.conf` and the portal's `reduced-motion`. `watch` follows the new schemas (including `org.cinnamon.desktop.interface` and `org.mate.interface`) and files.
+- Windows: reduced motion from `UISettings.AnimationsEnabled` and the text scale factor from `UISettings.TextScaleFactor`; `watch` also follows `TextScaleFactorChanged` and, where Windows has it, `AnimationsEnabledChanged`.
+- macOS: reduced motion from the "Reduce motion" accessibility preference, followed by the accessibility notification `watch` already observes; the text scale factor is `None`.
 
 ### Fixed
 

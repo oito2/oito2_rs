@@ -17,7 +17,7 @@
 //! `NSSystemColorsDidChangeNotification` (accent color), the distributed
 //! `AppleInterfaceThemeChangedNotification` (light or dark appearance) and
 //! the workspace's `NSWorkspaceAccessibilityDisplayOptionsDidChangeNotification`
-//! ("Increase contrast").
+//! ("Increase contrast" and "Reduce motion").
 //!
 //! The observers run their blocks on the thread that posts each
 //! notification, which AppKit and the distributed notification center do from

@@ -13,9 +13,10 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-//! Watches the Windows settings: the `ColorValuesChanged` event of
-//! `UISettings` (accent and light or dark theme) and the
-//! `HighContrastChanged` event of `AccessibilitySettings`. The Windows Runtime
+//! Watches the Windows settings: the `ColorValuesChanged` (accent and light
+//! or dark theme), `TextScaleFactorChanged` and `AnimationsEnabledChanged`
+//! events of `UISettings` and the `HighContrastChanged` event of
+//! `AccessibilitySettings`. The Windows Runtime
 //! raises them on threads of its own; a thread of the watcher keeps the
 //! registrations alive until the watcher stops.
 
@@ -76,13 +77,17 @@ fn spawn_sources(events: Sender<Event>) -> Result<(StopSource, JoinHandle<()>)> 
 struct Registrations {
     ui: UISettings,
     ui_token: i64,
+    text_scale_token: Option<i64>,
+    animations_token: Option<i64>,
     accessibility: Option<(AccessibilitySettings, i64)>,
 }
 
 impl Registrations {
     /// Registers a handler that sends [`Event::Changed`] to `events` on each
     /// event. Fails when `UISettings` is unavailable; a missing
-    /// `AccessibilitySettings` only leaves high contrast unwatched.
+    /// `AccessibilitySettings` only leaves high contrast unwatched, and a
+    /// Windows version without the text size or animations events leaves
+    /// that setting unwatched.
     fn register(events: &Sender<Event>) -> Result<Self> {
         let handler = || {
             let events = events.clone();
@@ -101,6 +106,20 @@ impl Registrations {
                 Ok(())
             }))
             .map_err(internal)?;
+        let notify = handler();
+        let text_scale_token = ui
+            .TextScaleFactorChanged(&TypedEventHandler::new(move |_, _| {
+                notify();
+                Ok(())
+            }))
+            .ok();
+        let notify = handler();
+        let animations_token = ui
+            .AnimationsEnabledChanged(&TypedEventHandler::new(move |_, _| {
+                notify();
+                Ok(())
+            }))
+            .ok();
         let accessibility = AccessibilitySettings::new().ok().and_then(|settings| {
             let notify = handler();
             let token = settings
@@ -114,6 +133,8 @@ impl Registrations {
         Ok(Self {
             ui,
             ui_token,
+            text_scale_token,
+            animations_token,
             accessibility,
         })
     }
@@ -122,6 +143,12 @@ impl Registrations {
 impl Drop for Registrations {
     fn drop(&mut self) {
         let _ = self.ui.RemoveColorValuesChanged(self.ui_token);
+        if let Some(token) = self.text_scale_token.take() {
+            let _ = self.ui.RemoveTextScaleFactorChanged(token);
+        }
+        if let Some(token) = self.animations_token.take() {
+            let _ = self.ui.RemoveAnimationsEnabledChanged(token);
+        }
         if let Some((settings, token)) = self.accessibility.take() {
             let _ = settings.RemoveHighContrastChanged(token);
         }

@@ -13,8 +13,9 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-//! macOS sources: the accent color and the "Increase contrast" preference
-//! through AppKit, and the appearance through the user defaults.
+//! macOS sources: the accent color and the "Increase contrast" and "Reduce
+//! motion" preferences through AppKit, and the appearance through the user
+//! defaults.
 
 #[cfg(feature = "watch")]
 #[allow(unsafe_code)]
@@ -25,9 +26,10 @@ use objc2_foundation::{NSString, NSUserDefaults};
 
 use crate::{ColorScheme, RawSettings};
 
-/// Reads the system accent color in sRGB, the "Increase contrast" preference
-/// and the color scheme: dark when the `AppleInterfaceStyle` user default is
-/// `Dark`, light otherwise.
+/// Reads the system accent color in sRGB, the "Increase contrast" and
+/// "Reduce motion" preferences and the color scheme: dark when the
+/// `AppleInterfaceStyle` user default is `Dark`, light otherwise. macOS has
+/// no system text scale, so the text scale factor stays `None`.
 pub fn read() -> RawSettings {
     let system_accent = NSColor::controlAccentColor()
         .colorUsingColorSpace(&NSColorSpace::sRGBColorSpace())
@@ -38,8 +40,9 @@ pub fn read() -> RawSettings {
                 color.blueComponent(),
             )
         });
-    let system_high_contrast =
-        NSWorkspace::sharedWorkspace().accessibilityDisplayShouldIncreaseContrast();
+    let workspace = NSWorkspace::sharedWorkspace();
+    let system_high_contrast = workspace.accessibilityDisplayShouldIncreaseContrast();
+    let system_reduce_motion = Some(workspace.accessibilityDisplayShouldReduceMotion());
     let style = NSUserDefaults::standardUserDefaults()
         .stringForKey(&NSString::from_str("AppleInterfaceStyle"));
     let color_scheme = Some(if style.is_some_and(|style| style.to_string() == "Dark") {
@@ -51,6 +54,7 @@ pub fn read() -> RawSettings {
         system_accent,
         system_high_contrast,
         color_scheme,
+        system_reduce_motion,
         ..Default::default()
     }
 }

@@ -13,8 +13,9 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-//! Windows sources: the accent color, the high-contrast preference and the
-//! theme, through the Windows Runtime.
+//! Windows sources: the accent color, the high-contrast preference, the
+//! theme, the animations switch and the text size, through the Windows
+//! Runtime.
 
 #[cfg(feature = "watch")]
 pub mod watch;
@@ -23,8 +24,10 @@ use windows::UI::ViewManagement::{AccessibilitySettings, UIColorType, UISettings
 
 use crate::{ColorScheme, RawSettings};
 
-/// Reads the system accent color, the high-contrast preference and the color
-/// scheme (dark when the system background color is dark).
+/// Reads the system accent color, the high-contrast preference, the color
+/// scheme (dark when the system background color is dark), reduced motion
+/// (the "Animation effects" switch turned off) and the text scale factor
+/// ("Text size").
 pub fn read() -> RawSettings {
     let settings = UISettings::new().ok();
     let color = |kind| {
@@ -44,10 +47,20 @@ pub fn read() -> RawSettings {
     let system_high_contrast = AccessibilitySettings::new()
         .and_then(|settings| settings.HighContrast())
         .unwrap_or(false);
+    let system_reduce_motion = settings
+        .as_ref()
+        .and_then(|settings| settings.AnimationsEnabled().ok())
+        .map(|enabled| !enabled);
+    let system_text_scale_factor = settings
+        .as_ref()
+        .and_then(|settings| settings.TextScaleFactor().ok())
+        .filter(|factor| *factor > 0.0);
     RawSettings {
         system_accent,
         system_high_contrast,
         color_scheme,
+        system_reduce_motion,
+        system_text_scale_factor,
         ..Default::default()
     }
 }

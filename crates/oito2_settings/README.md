@@ -36,8 +36,8 @@ fn main() -> Result<(), oito2_settings::Error> {
 | OS | Read from | Watched through |
 |---|---|---|
 | Linux | GSettings, `kwinrc`/`kdeglobals`/`kcmfonts`/`kcminputrc`, `xfwm4.xml`/`xsettings.xml`, COSMIC and LXQt settings files, the `org.freedesktop.appearance` portal keys | GSettings signals, file monitors and the portal's `SettingChanged`, on a GLib main context of the watcher's own thread |
-| Windows | `UISettings` (accent, background color) and `AccessibilitySettings` (high contrast) | `ColorValuesChanged` and `HighContrastChanged` events |
-| macOS | `NSColor.controlAccentColor`, "Increase contrast", the `AppleInterfaceStyle` user default | Notifications delivered through the application's main run loop |
+| Windows | `UISettings` (accent, background color, animations, text size) and `AccessibilitySettings` (high contrast) | `ColorValuesChanged`, `TextScaleFactorChanged`, `AnimationsEnabledChanged` and `HighContrastChanged` events |
+| macOS | `NSColor.controlAccentColor`, "Increase contrast", "Reduce motion", the `AppleInterfaceStyle` user default | Notifications delivered through the application's main run loop |
 
 Building on Linux needs the GLib development files (`libglib2.0-dev` on Debian/Ubuntu, `glib2-devel` on Fedora) and `pkg-config`. Inside a Flatpak sandbox only the portal values are available.
 
