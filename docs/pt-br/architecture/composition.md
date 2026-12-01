@@ -66,3 +66,48 @@ Em todos os formatos, entradas desconhecidas são ignoradas, cada botão fica s�
 | COSMIC | a flag `is_dark` |
 | Xfce, LXQt | nenhum: só o portal |
 | Todos os outros desktops | `org.gnome.desktop.interface color-scheme`: `prefer-dark` ou `prefer-light` |
+
+## Movimento reduzido
+
+No Linux, verdadeiro quando alguma fonte pede, falso quando uma fonte não pede, `None` quando nenhuma está disponível:
+
+| Desktop | Fontes além do portal (`raw.system_reduce_motion`) |
+|---|---|
+| Família GNOME e desconhecido | `org.gnome.desktop.interface enable-animations` desligado; `org.gnome.desktop.a11y.interface reduced-motion` em `reduce` (`no-preference` não pede) |
+| Cinnamon | `org.cinnamon.desktop.interface enable-animations` ou `org.cinnamon desktop-effects-workspace` desligado |
+| MATE | `org.mate.interface enable-animations` ou `gtk-enable-animations` desligado |
+| KDE | `AnimationDurationFactor` do `kdeglobals` igual a 0 (sem o fator vale a velocidade padrão do KDE, então o KDE nunca é `None`) |
+| Xfce, LXQt, COSMIC | nenhuma: só o portal |
+
+Nos demais: `raw.system_reduce_motion`.
+
+## Escala de texto
+
+No Linux:
+
+| Desktop | Fonte |
+|---|---|
+| Família GNOME e desconhecido | `org.gnome.desktop.interface text-scaling-factor`, quando maior que 0 |
+| Cinnamon | `org.cinnamon.desktop.interface text-scaling-factor`, quando maior que 0 |
+| MATE | `org.mate.font-rendering dpi` / 96 (`None` enquanto é 0, o DPI automático) |
+| KDE | 1.0 numa sessão Wayland (`XDG_SESSION_TYPE`); no X11, `forceFontDPI` do `kcmfonts` / 96 (1.0 enquanto não é forçado) |
+| Xfce | `Xft/DPI` do `xsettings.xml` / 96 (1.0 sem ele, `None` para o DPI automático) |
+| COSMIC, LXQt | `None` |
+
+Nos demais: `raw.system_text_scale_factor`. O fator é a preferência do desktop como lida; um toolkit pode já aplicá-la ao texto que desenha, então cada consumidor decide como usá-la.
+
+## Tamanho do cursor
+
+No Linux, em pixels lógicos; tamanhos 0 ou menores são o padrão do tema de cursor e viram `None`:
+
+| Desktop | Fonte |
+|---|---|
+| Família GNOME e desconhecido | `org.gnome.desktop.interface cursor-size` |
+| Cinnamon | `org.cinnamon.desktop.interface cursor-size` |
+| MATE | `org.mate.peripherals-mouse cursor-size` |
+| KDE | `cursorSize` do `kcminputrc` (24 sem ele) |
+| Xfce | `Gtk/CursorThemeSize` do `xsettings.xml` |
+| COSMIC | `com.system76.CosmicComp/v1/cursor_size` |
+| LXQt | `cursor_size` do `lxqt/session.conf` |
+
+Nos demais: `None`.

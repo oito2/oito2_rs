@@ -17,7 +17,7 @@ With the `serde` feature, the types serialize to the JSON the oito2 Tauri plugin
 | `DecorationMode` | kebab-case | `native`, `undecorated`, `gtk-headerless` |
 | `AccentColor` | lowercase | `blue`, `teal`, `green`, `yellow`, `orange`, `red`, `pink`, `purple`, `slate` |
 | `ColorScheme`, `Density` | lowercase | `light`, `dark`; `pointer`, `touch` |
-| `SettingValue` | untagged | a JSON string or boolean |
+| `SettingValue` | untagged | a JSON string, boolean or number (`Int` for integers, `Double` for numbers with a fraction or exponent) |
 
 ## `RawSettings`
 
@@ -25,9 +25,12 @@ With the `serde` feature, the types serialize to the JSON the oito2 Tauri plugin
 {
   "xdgCurrentDesktop": "ubuntu:GNOME",
   "desktopSession": "ubuntu",
+  "xdgSessionType": "wayland",
   "gsettings": {
     "org.gnome.desktop.wm.preferences/button-layout": "appmenu:minimize,maximize,close",
-    "org.gnome.desktop.a11y.interface/high-contrast": false
+    "org.gnome.desktop.a11y.interface/high-contrast": false,
+    "org.gnome.desktop.interface/text-scaling-factor": 1.25,
+    "org.gnome.desktop.interface/cursor-size": 24
   },
   "config": {
     "kwinButtonsOnLeft": null,
@@ -38,15 +41,24 @@ With the `serde` feature, the types serialize to the JSON the oito2 Tauri plugin
     "xfwmButtonLayout": null,
     "cosmicShowMinimize": null,
     "cosmicShowMaximize": null,
-    "cosmicIsDark": null
+    "cosmicIsDark": null,
+    "kdeAnimationDurationFactor": null,
+    "kdeForceFontDpi": null,
+    "kdeCursorSize": null,
+    "xfceDpi": null,
+    "xfceCursorSize": null,
+    "cosmicCursorSize": null,
+    "lxqtCursorSize": null
   },
   "systemAccent": "#3584E4",
   "systemHighContrast": false,
-  "colorScheme": "dark"
+  "colorScheme": "dark",
+  "systemReduceMotion": null,
+  "systemTextScaleFactor": null
 }
 ```
 
-`colorScheme`, `config.kdeLookAndFeelPackage` and `config.cosmicIsDark` are additions of oito2_rs to the plugins' original contract.
+`colorScheme`, `xdgSessionType`, `systemReduceMotion`, `systemTextScaleFactor`, the numeric `gsettings` values and the `config` fields after `kdeColorScheme` other than `xfwmButtonLayout` and the COSMIC button flags are additions of oito2_rs to the plugins' original contract.
 
 ## `SystemSettings`
 

@@ -10,10 +10,10 @@
 
 `linux::read` fills, in order:
 
-1. **Session variables** — `XDG_CURRENT_DESKTOP`, `DESKTOP_SESSION`.
-2. **GSettings** (`linux/gsettings.rs`) — each `(schema, key)` of `oito2_foundation::raw::GSETTINGS_KEYS` whose schema is installed and has the key. GIO aborts the process on an unknown schema or key, so `SettingsSchemaSource::lookup` and `has_key` run first. String and boolean values are kept, by `schema/key`.
-3. **Configuration files** (`config.rs`) — under `XDG_CONFIG_HOME` when it is an absolute path, else `$HOME/.config`. Each file of `raw::files` is read when it exists, is a regular file and is at most 1 MiB, and parsed by `parsers.rs` (INI groups for `kwinrc`/`kdeglobals`, the xfconf XML property for `xfwm4.xml`, `true`/`false` for COSMIC).
-4. **Settings portal** (`linux/portal.rs`) — on the session bus, `org.freedesktop.portal.Settings.ReadOne` (falling back to the older `Read`) for `org.freedesktop.appearance` `accent-color` (`(ddd)`, components 0–1), `contrast` (`u`, 1 is high) and `color-scheme` (`u`: 1 dark, 2 light, 0 no preference). Each call times out after 500 ms; without a bus or a portal nothing changes.
+1. **Session variables** — `XDG_CURRENT_DESKTOP`, `DESKTOP_SESSION`, `XDG_SESSION_TYPE`.
+2. **GSettings** (`linux/gsettings.rs`) — each `(schema, key)` of `oito2_foundation::raw::GSETTINGS_KEYS` whose schema is installed and has the key. GIO aborts the process on an unknown schema or key, so `SettingsSchemaSource::lookup` and `has_key` run first. String, boolean, integer (`i`, `u`) and double values are kept, by `schema/key`.
+3. **Configuration files** (`config.rs`) — under `XDG_CONFIG_HOME` when it is an absolute path, else `$HOME/.config`. Each file of `raw::files` is read when it exists, is a regular file and is at most 1 MiB, and parsed by `parsers.rs` (INI groups for `kwinrc`, `kdeglobals`, `kcmfonts`, `kcminputrc` and LXQt's `session.conf`, the xfconf XML properties of `xfwm4.xml` and `xsettings.xml`, `true`/`false` and `Some(n)` for COSMIC); each file is read once.
+4. **Settings portal** (`linux/portal.rs`) — on the session bus, `org.freedesktop.portal.Settings.ReadOne` (falling back to the older `Read`) for `org.freedesktop.appearance` `accent-color` (`(ddd)`, components 0–1), `contrast` (`u`, 1 is high), `color-scheme` (`u`: 1 dark, 2 light, 0 no preference) and `reduced-motion` (`u`, 1 is reduced). Each call times out after 500 ms; without a bus or a portal nothing changes.
 
 ## Windows
 

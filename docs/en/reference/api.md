@@ -24,7 +24,7 @@ The full documentation with every signature is on docs.rs (`cargo doc --open` in
 | `ColorScheme` | enum | `Light`, `Dark`; `from_portal`, `from_gnome_preference`, `as_str`, `from_name`, `ALL` |
 | `RawSettings` | struct | The values a reader collected; `gsetting_text`, `gsetting_flag` |
 | `ConfigValues` | struct | The values of the desktop configuration files |
-| `SettingValue` | enum | A GSettings value: `Text(String)` or `Flag(bool)` |
+| `SettingValue` | enum | A GSettings value: `Text(String)`, `Flag(bool)`, `Int(i64)` or `Double(f64)`; `RawSettings` reads them with `gsetting_text`, `gsetting_flag`, `gsetting_int` and `gsetting_double` |
 | `raw::schemas`, `raw::files`, `raw::GSETTINGS_KEYS` | consts | The schemas, keys and files the readers use |
 | `SystemSettings` | struct | `{ platform, desktop_environment, window_control_style, window_button_layout, accent_color, color_scheme, high_contrast, reduce_motion, text_scale_factor, cursor_size }`; `fallback`, `compose` |
 

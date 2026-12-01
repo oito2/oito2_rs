@@ -31,6 +31,7 @@ pub fn read() -> RawSettings {
     let mut raw = RawSettings {
         xdg_current_desktop: std::env::var("XDG_CURRENT_DESKTOP").ok(),
         desktop_session: std::env::var("DESKTOP_SESSION").ok(),
+        xdg_session_type: std::env::var("XDG_SESSION_TYPE").ok(),
         ..Default::default()
     };
     gsettings::read_into(&mut raw);

@@ -21,8 +21,8 @@ use oito2_foundation::raw::GSETTINGS_KEYS;
 use crate::{RawSettings, SettingValue};
 
 /// Reads the GSettings keys of [`GSETTINGS_KEYS`] whose schema and key are
-/// installed into `raw.gsettings`, by `schema/key`. String and boolean values
-/// are kept; keys of other types are skipped.
+/// installed into `raw.gsettings`, by `schema/key`. String, boolean, integer
+/// (`i`, `u`) and double values are kept; keys of other types are skipped.
 pub fn read_into(raw: &mut RawSettings) {
     let Some(source) = gio::SettingsSchemaSource::default() else {
         return;
@@ -41,6 +41,12 @@ pub fn read_into(raw: &mut RawSettings) {
             SettingValue::Text(text.to_owned())
         } else if let Some(flag) = value.get::<bool>() {
             SettingValue::Flag(flag)
+        } else if let Some(number) = value.get::<i32>() {
+            SettingValue::Int(i64::from(number))
+        } else if let Some(number) = value.get::<u32>() {
+            SettingValue::Int(i64::from(number))
+        } else if let Some(number) = value.get::<f64>() {
+            SettingValue::Double(number)
         } else {
             continue;
         };
@@ -67,11 +73,16 @@ mod tests {
         assert_eq!(
             schemas,
             vec![
+                "org.cinnamon",
+                "org.cinnamon.desktop.interface",
                 "org.cinnamon.desktop.wm.preferences",
                 "org.gnome.desktop.a11y.interface",
                 "org.gnome.desktop.interface",
                 "org.gnome.desktop.wm.preferences",
                 "org.mate.Marco.general",
+                "org.mate.font-rendering",
+                "org.mate.interface",
+                "org.mate.peripherals-mouse",
             ]
         );
         for (schema, _) in GSETTINGS_KEYS {

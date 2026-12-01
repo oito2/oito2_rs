@@ -20,5 +20,5 @@
 | **Fixture de paridade** | `foundation.json`, exportado pelo oito2_ui com o resultado esperado de cada caso das regras. |
 | **Configurações brutas** | `RawSettings`: os valores como o sistema os guarda, antes de qualquer regra. |
 | **Portal de configurações** | `org.freedesktop.portal.Settings`, a interface do XDG desktop portal que expõe as chaves `org.freedesktop.appearance` via D-Bus. |
-| **Configurações do sistema** | `SystemSettings`: o que um app segue — plataforma, desktop, estilo dos controles, layout dos botões, destaque, esquema de cores, alto contraste. |
+| **Configurações do sistema** | `SystemSettings`: o que um app segue — plataforma, desktop, estilo dos controles, layout dos botões, destaque, esquema de cores, alto contraste, movimento reduzido, escala de texto, tamanho do cursor. |
 | **Estilo dos controles da janela** | A família visual dos botões da janela: `gnome`, `breeze`, `xfwm`, `cosmic`, `windows`, `macos` ou `none`. |

@@ -9,11 +9,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- `SystemSettings` fields `reduce_motion` (`Option<bool>`), `text_scale_factor` (`Option<f64>`) and `cursor_size` (`Option<u32>`), serialized as `reduceMotion`, `textScaleFactor` and `cursorSize`. They are `None` in `fallback` and, until the readers provide them, in `compose`.
+- `SystemSettings` fields `reduce_motion` (`Option<bool>`), `text_scale_factor` (`Option<f64>`) and `cursor_size` (`Option<u32>`), serialized as `reduceMotion`, `textScaleFactor` and `cursorSize`. They are `None` in `fallback`; `compose` follows the rules of `oito2_ui_settings` on each Linux desktop (GSettings of the GNOME family, Cinnamon and MATE; `kdeglobals`, `kcmfonts` and `kcminputrc` on KDE; `xsettings.xml` on Xfce; COSMIC's and LXQt's cursor size; the portal's `reduced-motion`) and uses the system values elsewhere.
+- `RawSettings` fields `xdg_session_type`, `system_reduce_motion` and `system_text_scale_factor`; `ConfigValues` fields `kde_animation_duration_factor`, `kde_force_font_dpi`, `kde_cursor_size`, `xfce_dpi`, `xfce_cursor_size`, `cosmic_cursor_size` and `lxqt_cursor_size`; `RawSettings::gsetting_int` and `gsetting_double`.
+- `SettingValue::Int` and `SettingValue::Double`, serialized as JSON numbers.
+- Schemas `CINNAMON_INTERFACE`, `CINNAMON`, `MATE_INTERFACE`, `MATE_FONTS` and `MATE_MOUSE`, their keys and those of the GNOME interface and accessibility schemas in `GSETTINGS_KEYS`, and the files `KCMFONTS`, `KCMINPUTRC`, `XSETTINGS`, `COSMIC_CURSOR_SIZE` and `LXQT_SESSION`.
 
 ### Changed
 
-- **Breaking:** `SystemSettings` no longer implements `Eq` (it holds an `f64`), and code that builds it with a struct literal must set the new fields.
+- **Breaking:** `SystemSettings`, `RawSettings` and `SettingValue` no longer implement `Eq` (they hold an `f64`); code that builds `SystemSettings` with a struct literal must set the new fields, and a `match` on `SettingValue` must cover the new variants.
+- **Breaking:** `raw::files::ALL` is a slice (`&[&str]`) instead of an array, so adding a file no longer changes its type.
 - Parity fixture updated to `oito2_ui` `2f0271b`.
 
 ### Fixed

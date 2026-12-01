@@ -59,8 +59,8 @@ pub fn read_key(connection: &gio::DBusConnection, key: &str) -> Option<glib::Var
     None
 }
 
-/// Reads the accent color, the contrast preference and the color scheme from
-/// the desktop portal into `raw`. Without a session bus or a portal nothing
+/// Reads the accent color, the contrast preference, the color scheme and the
+/// reduced motion preference from the desktop portal into `raw`. Without a session bus or a portal nothing
 /// changes.
 pub fn read_into(raw: &mut RawSettings) {
     let Ok(connection) = gio::bus_get_sync(gio::BusType::Session, None::<&gio::Cancellable>) else {
@@ -76,5 +76,27 @@ pub fn read_into(raw: &mut RawSettings) {
     }
     if let Some(scheme) = read_key(&connection, "color-scheme") {
         raw.color_scheme = scheme.get::<u32>().and_then(ColorScheme::from_portal);
+    }
+    if let Some(motion) = read_key(&connection, "reduced-motion") {
+        raw.system_reduce_motion = reduced_motion(&motion);
+    }
+}
+
+/// Maps a portal `reduced-motion` value: 1 asks for reduced motion and any
+/// other number states no preference; `None` when it isn't a `u32`.
+fn reduced_motion(value: &glib::Variant) -> Option<bool> {
+    value.get::<u32>().map(|motion| motion == 1)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn maps_the_reduced_motion_value() {
+        assert_eq!(reduced_motion(&1u32.to_variant()), Some(true));
+        assert_eq!(reduced_motion(&0u32.to_variant()), Some(false));
+        assert_eq!(reduced_motion(&2u32.to_variant()), Some(false));
+        assert_eq!(reduced_motion(&"reduce".to_variant()), None);
     }
 }

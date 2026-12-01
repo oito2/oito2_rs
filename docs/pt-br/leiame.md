@@ -35,7 +35,7 @@ Principais recursos:
 
 - **Detecção do desktop** — GNOME, KDE Plasma, Xfce, Budgie, COSMIC, Cinnamon, MATE, LXQt, Pantheon e Unity, a partir de `XDG_CURRENT_DESKTOP` e `DESKTOP_SESSION`.
 - **Controles da janela** — o layout dos botões de cada desktop (`button-layout`, `kwinrc`, `xfwm4.xml`, flags do COSMIC) e o estilo em que desenhá-los.
-- **Configurações do sistema** — cor de destaque, alto contraste e esquema claro ou escuro, com os fallbacks por desktop do oito2_ui.
+- **Configurações do sistema** — cor de destaque, alto contraste, esquema claro ou escuro, movimento reduzido, escala de texto e tamanho do cursor, com os fallbacks por desktop do oito2_ui.
 - **Mudanças ao vivo** — `watch` informa cada mudança a partir de uma thread em segundo plano, sem exigir loop principal no Linux.
 - **O mesmo JSON dos plugins** — a saída `serde` é idêntica à que os plugins Tauri do oito2_uikit enviam ao webview.
 

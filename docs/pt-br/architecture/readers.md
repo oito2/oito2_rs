@@ -10,10 +10,10 @@
 
 `linux::read` preenche, em ordem:
 
-1. **Variáveis de sessão** — `XDG_CURRENT_DESKTOP`, `DESKTOP_SESSION`.
-2. **GSettings** (`linux/gsettings.rs`) — cada `(schema, chave)` de `oito2_foundation::raw::GSETTINGS_KEYS` cujo schema está instalado e tem a chave. O GIO aborta o processo diante de schema ou chave desconhecidos, então `SettingsSchemaSource::lookup` e `has_key` rodam antes. Valores texto e booleanos são guardados, por `schema/chave`.
-3. **Arquivos de configuração** (`config.rs`) — em `XDG_CONFIG_HOME` quando é um caminho absoluto, senão em `$HOME/.config`. Cada arquivo de `raw::files` é lido quando existe, é um arquivo regular e tem no máximo 1 MiB, e é interpretado pelo `parsers.rs` (grupos INI para `kwinrc`/`kdeglobals`, a propriedade XML do xfconf para o `xfwm4.xml`, `true`/`false` para o COSMIC).
-4. **Portal de configurações** (`linux/portal.rs`) — no barramento de sessão, `org.freedesktop.portal.Settings.ReadOne` (com recuo para o `Read`, mais antigo) para as chaves `accent-color` (`(ddd)`, componentes de 0 a 1), `contrast` (`u`, 1 é alto) e `color-scheme` (`u`: 1 escuro, 2 claro, 0 sem preferência) de `org.freedesktop.appearance`. Cada chamada expira em 500 ms; sem barramento ou portal, nada muda.
+1. **Variáveis de sessão** — `XDG_CURRENT_DESKTOP`, `DESKTOP_SESSION`, `XDG_SESSION_TYPE`.
+2. **GSettings** (`linux/gsettings.rs`) — cada `(schema, chave)` de `oito2_foundation::raw::GSETTINGS_KEYS` cujo schema está instalado e tem a chave. O GIO aborta o processo diante de schema ou chave desconhecidos, então `SettingsSchemaSource::lookup` e `has_key` rodam antes. Valores texto, booleanos, inteiros (`i`, `u`) e doubles são guardados, por `schema/chave`.
+3. **Arquivos de configuração** (`config.rs`) — em `XDG_CONFIG_HOME` quando é um caminho absoluto, senão em `$HOME/.config`. Cada arquivo de `raw::files` é lido quando existe, é um arquivo regular e tem no máximo 1 MiB, e é interpretado pelo `parsers.rs` (grupos INI para `kwinrc`, `kdeglobals`, `kcmfonts`, `kcminputrc` e o `session.conf` do LXQt, as propriedades XML do xfconf de `xfwm4.xml` e `xsettings.xml`, `true`/`false` e `Some(n)` para o COSMIC); cada arquivo é lido uma vez.
+4. **Portal de configurações** (`linux/portal.rs`) — no barramento de sessão, `org.freedesktop.portal.Settings.ReadOne` (com recuo para o `Read`, mais antigo) para as chaves `accent-color` (`(ddd)`, componentes de 0 a 1), `contrast` (`u`, 1 é alto), `color-scheme` (`u`: 1 escuro, 2 claro, 0 sem preferência) e `reduced-motion` (`u`, 1 é reduzido) de `org.freedesktop.appearance`. Cada chamada expira em 500 ms; sem barramento ou portal, nada muda.
 
 ## Windows
 

@@ -20,5 +20,5 @@
 | **Parity fixture** | `foundation.json`, exported by oito2_ui with the expected result of every rule case. |
 | **Raw settings** | `RawSettings`: the values as the system stores them, before any rule. |
 | **Settings portal** | `org.freedesktop.portal.Settings`, the XDG desktop portal interface that exposes `org.freedesktop.appearance` keys over D-Bus. |
-| **System settings** | `SystemSettings`: what an app follows — platform, desktop, control style, button layout, accent, color scheme, high contrast. |
+| **System settings** | `SystemSettings`: what an app follows — platform, desktop, control style, button layout, accent, color scheme, high contrast, reduced motion, text scale factor, cursor size. |
 | **Window control style** | The visual family of the window buttons: `gnome`, `breeze`, `xfwm`, `cosmic`, `windows`, `macos` or `none`. |

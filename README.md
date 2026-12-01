@@ -35,7 +35,7 @@ Main features:
 
 - **Desktop detection** — GNOME, KDE Plasma, Xfce, Budgie, COSMIC, Cinnamon, MATE, LXQt, Pantheon and Unity, from `XDG_CURRENT_DESKTOP` and `DESKTOP_SESSION`.
 - **Window controls** — the button layout of each desktop (`button-layout`, `kwinrc`, `xfwm4.xml`, COSMIC flags) and the style to draw them in.
-- **System settings** — accent color, high contrast and light or dark scheme, with the per-desktop fallbacks of oito2_ui.
+- **System settings** — accent color, high contrast, light or dark scheme, reduced motion, text scale and cursor size, with the per-desktop fallbacks of oito2_ui.
 - **Live changes** — `watch` reports every change from a background thread, with no main loop required on Linux.
 - **Same JSON as the plugins** — `serde` output identical to what the oito2_uikit Tauri plugins send to their webview.
 

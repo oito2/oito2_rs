@@ -2,7 +2,7 @@
 
 # oito2_settings
 
-Reads and watches the desktop settings the oito2 user interfaces follow: window button layout, accent color, high contrast and light or dark scheme, on Linux, Windows and macOS.
+Reads and watches the desktop settings the oito2 user interfaces follow: window button layout, accent color, high contrast, light or dark scheme, reduced motion, text scale and cursor size, on Linux, Windows and macOS.
 
 Part of [oito2_rs](https://github.com/oito2/oito2_rs). The values are composed with the rules of [`oito2_foundation`](https://crates.io/crates/oito2_foundation), re-exported as `oito2_settings::foundation`.
 
@@ -35,7 +35,7 @@ fn main() -> Result<(), oito2_settings::Error> {
 
 | OS | Read from | Watched through |
 |---|---|---|
-| Linux | GSettings, `kwinrc`/`kdeglobals`, `xfwm4.xml`, COSMIC settings files, the `org.freedesktop.appearance` portal keys | GSettings signals, file monitors and the portal's `SettingChanged`, on a GLib main context of the watcher's own thread |
+| Linux | GSettings, `kwinrc`/`kdeglobals`/`kcmfonts`/`kcminputrc`, `xfwm4.xml`/`xsettings.xml`, COSMIC and LXQt settings files, the `org.freedesktop.appearance` portal keys | GSettings signals, file monitors and the portal's `SettingChanged`, on a GLib main context of the watcher's own thread |
 | Windows | `UISettings` (accent, background color) and `AccessibilitySettings` (high contrast) | `ColorValuesChanged` and `HighContrastChanged` events |
 | macOS | `NSColor.controlAccentColor`, "Increase contrast", the `AppleInterfaceStyle` user default | Notifications delivered through the application's main run loop |
 

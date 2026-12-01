@@ -76,6 +76,20 @@ pub fn cosmic_bool(content: &str) -> Option<bool> {
     }
 }
 
+/// Parses a COSMIC optional integer setting file, such as `Some(48)` or a bare
+/// `48`, ignoring surrounding space; `None` for `None` or any other content.
+pub fn cosmic_optional_int(content: &str) -> Option<i64> {
+    let value = content.trim();
+    let number = value
+        .strip_prefix("Some(")
+        .and_then(|rest| rest.strip_suffix(')'))
+        .map_or(value, str::trim);
+    if number.starts_with('+') {
+        return None;
+    }
+    number.parse().ok()
+}
+
 /// Parses a KDE `r,g,b` color into `#RRGGBB`, or `None` unless it has three components
 /// from 0 to 255.
 pub fn kde_color(value: &str) -> Option<String> {
@@ -179,6 +193,17 @@ ButtonsOnLeft=ignored
         assert_eq!(cosmic_bool("true\n"), Some(true));
         assert_eq!(cosmic_bool(" false "), Some(false));
         assert_eq!(cosmic_bool("maybe"), None);
+    }
+
+    #[test]
+    fn cosmic_optional_int_parses_some_and_bare_numbers() {
+        assert_eq!(cosmic_optional_int("Some(48)"), Some(48));
+        assert_eq!(cosmic_optional_int(" Some( -1 ) \n"), Some(-1));
+        assert_eq!(cosmic_optional_int("32\n"), Some(32));
+        assert_eq!(cosmic_optional_int("None"), None);
+        assert_eq!(cosmic_optional_int("Some(x)"), None);
+        assert_eq!(cosmic_optional_int("Some(1"), None);
+        assert_eq!(cosmic_optional_int(""), None);
     }
 
     #[test]

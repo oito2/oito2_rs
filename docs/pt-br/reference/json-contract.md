@@ -17,7 +17,7 @@ Com a feature `serde`, os tipos são serializados no JSON que os plugins Tauri d
 | `DecorationMode` | kebab-case | `native`, `undecorated`, `gtk-headerless` |
 | `AccentColor` | minúsculas | `blue`, `teal`, `green`, `yellow`, `orange`, `red`, `pink`, `purple`, `slate` |
 | `ColorScheme`, `Density` | minúsculas | `light`, `dark`; `pointer`, `touch` |
-| `SettingValue` | sem tag | uma string ou um booleano JSON |
+| `SettingValue` | sem tag | uma string, um booleano ou um número JSON (`Int` para inteiros, `Double` para números com fração ou expoente) |
 
 ## `RawSettings`
 
@@ -25,9 +25,12 @@ Com a feature `serde`, os tipos são serializados no JSON que os plugins Tauri d
 {
   "xdgCurrentDesktop": "ubuntu:GNOME",
   "desktopSession": "ubuntu",
+  "xdgSessionType": "wayland",
   "gsettings": {
     "org.gnome.desktop.wm.preferences/button-layout": "appmenu:minimize,maximize,close",
-    "org.gnome.desktop.a11y.interface/high-contrast": false
+    "org.gnome.desktop.a11y.interface/high-contrast": false,
+    "org.gnome.desktop.interface/text-scaling-factor": 1.25,
+    "org.gnome.desktop.interface/cursor-size": 24
   },
   "config": {
     "kwinButtonsOnLeft": null,
@@ -38,15 +41,24 @@ Com a feature `serde`, os tipos são serializados no JSON que os plugins Tauri d
     "xfwmButtonLayout": null,
     "cosmicShowMinimize": null,
     "cosmicShowMaximize": null,
-    "cosmicIsDark": null
+    "cosmicIsDark": null,
+    "kdeAnimationDurationFactor": null,
+    "kdeForceFontDpi": null,
+    "kdeCursorSize": null,
+    "xfceDpi": null,
+    "xfceCursorSize": null,
+    "cosmicCursorSize": null,
+    "lxqtCursorSize": null
   },
   "systemAccent": "#3584E4",
   "systemHighContrast": false,
-  "colorScheme": "dark"
+  "colorScheme": "dark",
+  "systemReduceMotion": null,
+  "systemTextScaleFactor": null
 }
 ```
 
-`colorScheme`, `config.kdeLookAndFeelPackage` e `config.cosmicIsDark` são acréscimos do oito2_rs ao contrato original dos plugins.
+`colorScheme`, `xdgSessionType`, `systemReduceMotion`, `systemTextScaleFactor`, os valores numéricos de `gsettings` e os campos de `config` depois de `kdeColorScheme`, exceto `xfwmButtonLayout` e as flags de botões do COSMIC, são acréscimos do oito2_rs ao contrato original dos plugins.
 
 ## `SystemSettings`
 

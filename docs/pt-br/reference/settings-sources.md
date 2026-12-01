@@ -10,10 +10,11 @@
 |---|---|
 | `XDG_CURRENT_DESKTOP` | `xdg_current_desktop` |
 | `DESKTOP_SESSION` | `desktop_session` |
+| `XDG_SESSION_TYPE` | `xdg_session_type` |
 
 ## Linux — GSettings
 
-Guardados em `gsettings` por `schema/chave`, quando o schema está instalado.
+Guardados em `gsettings` por `schema/chave`, quando o schema está instalado: strings como `Text`, booleanos como `Flag`, inteiros `i`/`u` como `Int` e doubles como `Double`.
 
 | Schema | Chave | Usada para |
 |---|---|---|
@@ -24,6 +25,15 @@ Guardados em `gsettings` por `schema/chave`, quando o schema está instalado.
 | `org.gnome.desktop.interface` | `gtk-theme` | Alto contraste ("highcontrast" no nome) |
 | `org.gnome.desktop.interface` | `color-scheme` | Fallback do esquema de cores |
 | `org.gnome.desktop.a11y.interface` | `high-contrast` | Alto contraste |
+| `org.gnome.desktop.interface` | `enable-animations` | Movimento reduzido (família GNOME) |
+| `org.gnome.desktop.interface` | `text-scaling-factor` | Escala de texto (família GNOME) |
+| `org.gnome.desktop.interface` | `cursor-size` | Tamanho do cursor (família GNOME) |
+| `org.gnome.desktop.a11y.interface` | `reduced-motion` | Movimento reduzido (GNOME 50+) |
+| `org.cinnamon.desktop.interface` | `enable-animations`, `text-scaling-factor`, `cursor-size` | Movimento reduzido, escala de texto e tamanho do cursor do Cinnamon |
+| `org.cinnamon` | `desktop-effects-workspace` | Movimento reduzido do Cinnamon |
+| `org.mate.interface` | `enable-animations`, `gtk-enable-animations` | Movimento reduzido do MATE |
+| `org.mate.font-rendering` | `dpi` | Escala de texto do MATE |
+| `org.mate.peripherals-mouse` | `cursor-size` | Tamanho do cursor do MATE |
 
 ## Linux — Arquivos de configuração
 
@@ -40,6 +50,13 @@ Relativos a `XDG_CONFIG_HOME` (ou `$HOME/.config`); arquivos maiores que 1 MiB s
 | `cosmic/com.system76.CosmicTk/v1/show_minimize` | `true`/`false` | `cosmic_show_minimize` |
 | `cosmic/com.system76.CosmicTk/v1/show_maximize` | `true`/`false` | `cosmic_show_maximize` |
 | `cosmic/com.system76.CosmicTheme.Mode/v1/is_dark` | `true`/`false` | `cosmic_is_dark` |
+| `kdeglobals` | `[KDE] AnimationDurationFactor` | `kde_animation_duration_factor` (como escrito) |
+| `kcmfonts` | `[General] forceFontDPI` | `kde_force_font_dpi` (como escrito) |
+| `kcminputrc` | `[Mouse] cursorSize` | `kde_cursor_size` (como escrito) |
+| `xfce4/xfconf/xfce-perchannel-xml/xsettings.xml` | propriedade `DPI` (`Xft/DPI`) | `xfce_dpi` (como escrito) |
+| `xfce4/xfconf/xfce-perchannel-xml/xsettings.xml` | propriedade `CursorThemeSize` (`Gtk/CursorThemeSize`) | `xfce_cursor_size` (como escrito) |
+| `cosmic/com.system76.CosmicComp/v1/cursor_size` | `Some(n)`, `n` ou `None` | `cosmic_cursor_size` |
+| `lxqt/session.conf` | `[Mouse] cursor_size` | `lxqt_cursor_size` (como escrito) |
 
 ## Linux — Portal de configurações
 
@@ -50,6 +67,7 @@ Relativos a `XDG_CONFIG_HOME` (ou `$HOME/.config`); arquivos maiores que 1 MiB s
 | `accent-color` | `(ddd)`, componentes de 0 a 1 (fora da faixa quando não definida) | `system_accent` |
 | `contrast` | `u`: 1 alto, 0 normal | `system_high_contrast` |
 | `color-scheme` | `u`: 1 escuro, 2 claro, 0 sem preferência | `color_scheme` |
+| `reduced-motion` | `u`: 1 reduzido, qualquer outro valor sem preferência (GNOME 50+, Plasma 6.6+) | `system_reduce_motion` |
 
 ## Windows
 

@@ -24,7 +24,7 @@ A documentação completa, com todas as assinaturas, fica no docs.rs (`cargo doc
 | `ColorScheme` | enum | `Light`, `Dark`; `from_portal`, `from_gnome_preference`, `as_str`, `from_name`, `ALL` |
 | `RawSettings` | struct | Os valores que um leitor coletou; `gsetting_text`, `gsetting_flag` |
 | `ConfigValues` | struct | Os valores dos arquivos de configuração do desktop |
-| `SettingValue` | enum | Um valor GSettings: `Text(String)` ou `Flag(bool)` |
+| `SettingValue` | enum | Um valor GSettings: `Text(String)`, `Flag(bool)`, `Int(i64)` ou `Double(f64)`; o `RawSettings` os lê com `gsetting_text`, `gsetting_flag`, `gsetting_int` e `gsetting_double` |
 | `raw::schemas`, `raw::files`, `raw::GSETTINGS_KEYS` | consts | Os schemas, chaves e arquivos que os leitores usam |
 | `SystemSettings` | struct | `{ platform, desktop_environment, window_control_style, window_button_layout, accent_color, color_scheme, high_contrast, reduce_motion, text_scale_factor, cursor_size }`; `fallback`, `compose` |
 

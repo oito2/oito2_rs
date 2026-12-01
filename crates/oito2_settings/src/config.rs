@@ -20,7 +20,7 @@ use std::path::{Path, PathBuf};
 use oito2_foundation::raw::files;
 
 use crate::ConfigValues;
-use crate::parsers::{cosmic_bool, ini_value, kde_color, xfconf_property};
+use crate::parsers::{cosmic_bool, cosmic_optional_int, ini_value, kde_color, xfconf_property};
 
 /// The largest configuration file read, in bytes; larger files are ignored.
 const MAX_FILE_SIZE: u64 = 1024 * 1024;
@@ -48,12 +48,17 @@ fn read(home: &Path, relative: &str) -> Option<String> {
     std::fs::read_to_string(path).ok()
 }
 
-/// Extracts the values the settings need from the KDE, Xfce and COSMIC files
-/// under `home`; missing files leave their values empty.
+/// Extracts the values the settings need from the KDE, Xfce, COSMIC and LXQt
+/// files under `home`, reading each file once; missing files leave their
+/// values empty.
 pub fn read_config(home: &Path) -> ConfigValues {
     let kwinrc = read(home, files::KWINRC).unwrap_or_default();
     let kdeglobals = read(home, files::KDEGLOBALS).unwrap_or_default();
+    let kcmfonts = read(home, files::KCMFONTS).unwrap_or_default();
+    let kcminputrc = read(home, files::KCMINPUTRC).unwrap_or_default();
     let xfwm = read(home, files::XFWM).unwrap_or_default();
+    let xsettings = read(home, files::XSETTINGS).unwrap_or_default();
+    let lxqt_session = read(home, files::LXQT_SESSION).unwrap_or_default();
     let cosmic_flag = |relative| read(home, relative).and_then(|content| cosmic_bool(&content));
     let decoration = "org.kde.kdecoration2";
     ConfigValues {
@@ -67,6 +72,14 @@ pub fn read_config(home: &Path) -> ConfigValues {
         cosmic_show_minimize: cosmic_flag(files::COSMIC_MINIMIZE),
         cosmic_show_maximize: cosmic_flag(files::COSMIC_MAXIMIZE),
         cosmic_is_dark: cosmic_flag(files::COSMIC_DARK),
+        kde_animation_duration_factor: ini_value(&kdeglobals, "KDE", "AnimationDurationFactor"),
+        kde_force_font_dpi: ini_value(&kcmfonts, "General", "forceFontDPI"),
+        kde_cursor_size: ini_value(&kcminputrc, "Mouse", "cursorSize"),
+        xfce_dpi: xfconf_property(&xsettings, "DPI"),
+        xfce_cursor_size: xfconf_property(&xsettings, "CursorThemeSize"),
+        cosmic_cursor_size: read(home, files::COSMIC_CURSOR_SIZE)
+            .and_then(|content| cosmic_optional_int(&content)),
+        lxqt_cursor_size: ini_value(&lxqt_session, "Mouse", "cursor_size"),
     }
 }
 
@@ -137,7 +150,7 @@ mod tests {
         write(
             &home,
             files::KDEGLOBALS,
-            "[General]\nAccentColor=61,174,233\nColorScheme=BreezeHighContrast\n\n[KDE]\nLookAndFeelPackage=org.kde.breezedark.desktop\n",
+            "[General]\nAccentColor=61,174,233\nColorScheme=BreezeHighContrast\n\n[KDE]\nLookAndFeelPackage=org.kde.breezedark.desktop\nAnimationDurationFactor=0\n",
         );
         write(
             &home,
@@ -147,6 +160,15 @@ mod tests {
         write(&home, files::COSMIC_MINIMIZE, "false");
         write(&home, files::COSMIC_MAXIMIZE, "true\n");
         write(&home, files::COSMIC_DARK, "true");
+        write(&home, files::KCMFONTS, "[General]\nforceFontDPI=144\n");
+        write(&home, files::KCMINPUTRC, "[Mouse]\ncursorSize=48\n");
+        write(
+            &home,
+            files::XSETTINGS,
+            r#"<channel name="xsettings"><property name="Xft" type="empty"><property name="DPI" type="int" value="120"/></property><property name="Gtk" type="empty"><property name="CursorThemeSize" type="int" value="32"/></property></channel>"#,
+        );
+        write(&home, files::COSMIC_CURSOR_SIZE, "Some(40)\n");
+        write(&home, files::LXQT_SESSION, "[Mouse]\ncursor_size=36\n");
         let values = read_config(&home);
         assert_eq!(values.kwin_buttons_on_left.as_deref(), Some("X"));
         assert_eq!(values.kwin_buttons_on_right.as_deref(), Some("IA"));
@@ -163,6 +185,13 @@ mod tests {
         assert_eq!(values.cosmic_show_minimize, Some(false));
         assert_eq!(values.cosmic_show_maximize, Some(true));
         assert_eq!(values.cosmic_is_dark, Some(true));
+        assert_eq!(values.kde_animation_duration_factor.as_deref(), Some("0"));
+        assert_eq!(values.kde_force_font_dpi.as_deref(), Some("144"));
+        assert_eq!(values.kde_cursor_size.as_deref(), Some("48"));
+        assert_eq!(values.xfce_dpi.as_deref(), Some("120"));
+        assert_eq!(values.xfce_cursor_size.as_deref(), Some("32"));
+        assert_eq!(values.cosmic_cursor_size, Some(40));
+        assert_eq!(values.lxqt_cursor_size.as_deref(), Some("36"));
         let _ = std::fs::remove_dir_all(home);
     }
 
@@ -177,15 +206,23 @@ mod tests {
     fn groups_the_watched_files_by_directory() {
         let home = PathBuf::from("/c");
         let watched = watched_files(&home);
-        assert_eq!(watched.len(), 4);
+        assert_eq!(watched.len(), 6);
         assert_eq!(
             watched[0],
             (
                 PathBuf::from("/c"),
-                vec!["kwinrc".to_owned(), "kdeglobals".to_owned()]
+                vec![
+                    "kwinrc".to_owned(),
+                    "kdeglobals".to_owned(),
+                    "kcmfonts".to_owned(),
+                    "kcminputrc".to_owned()
+                ]
             )
         );
-        assert_eq!(watched[1].1, vec!["xfwm4.xml".to_owned()]);
+        assert_eq!(
+            watched[1].1,
+            vec!["xfwm4.xml".to_owned(), "xsettings.xml".to_owned()]
+        );
         assert_eq!(
             watched[2].1,
             vec!["show_minimize".to_owned(), "show_maximize".to_owned()]
@@ -196,6 +233,17 @@ mod tests {
                 PathBuf::from("/c/cosmic/com.system76.CosmicTheme.Mode/v1"),
                 vec!["is_dark".to_owned()]
             )
+        );
+        assert_eq!(
+            watched[4],
+            (
+                PathBuf::from("/c/cosmic/com.system76.CosmicComp/v1"),
+                vec!["cursor_size".to_owned()]
+            )
+        );
+        assert_eq!(
+            watched[5],
+            (PathBuf::from("/c/lxqt"), vec!["session.conf".to_owned()])
         );
     }
 }

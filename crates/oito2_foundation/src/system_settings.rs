@@ -113,9 +113,35 @@ impl SystemSettings {
     ///   look-and-feel package containing "dark" on KDE, the `is_dark` flag on
     ///   COSMIC; Xfce and LXQt have no store beyond the portal.
     ///
-    /// Outside native Linux only the system accent, high contrast and color
-    /// scheme count; everything else follows [`SystemSettings::fallback`].
-    /// Motion, text scale and cursor size are not read yet and stay `None`.
+    /// - Reduced motion: true when any source asks for it, false when a
+    ///   source states no such preference, `None` when none is available.
+    ///   The sources are the portal value in `raw.system_reduce_motion`, and
+    ///   `enable-animations` turned off or a11y `reduced-motion` set to
+    ///   `reduce` on the GNOME family; `enable-animations` of the Cinnamon
+    ///   interface schema or `desktop-effects-workspace` of `org.cinnamon`
+    ///   turned off on Cinnamon; `enable-animations` or
+    ///   `gtk-enable-animations` of the MATE interface schema turned off on
+    ///   MATE; `AnimationDurationFactor` of `kdeglobals` equal to 0 on KDE
+    ///   (a missing factor states no preference). Xfce, LXQt and COSMIC have
+    ///   only the portal.
+    /// - Text scale factor: `text-scaling-factor` of the GNOME interface
+    ///   schema (GNOME family) or the Cinnamon one (Cinnamon), when above 0;
+    ///   a font DPI divided by 96 elsewhere: `dpi` of `org.mate.font-rendering`
+    ///   on MATE (`None` while it is 0, the automatic DPI), `forceFontDPI` of
+    ///   `kcmfonts` on KDE on X11 (1.0 while it isn't forced, and always 1.0
+    ///   in a Wayland session) and `Xft/DPI` of `xsettings.xml` on Xfce (1.0
+    ///   without it, `None` for the automatic DPI). COSMIC and LXQt have no
+    ///   text scale setting.
+    /// - Cursor size: `cursor-size` of the GNOME interface schema (GNOME
+    ///   family), the Cinnamon one (Cinnamon) or `org.mate.peripherals-mouse`
+    ///   (MATE); `cursorSize` of `kcminputrc` on KDE (24 without it),
+    ///   `Gtk/CursorThemeSize` of `xsettings.xml` on Xfce, COSMIC's
+    ///   `cursor_size` and `cursor_size` of LXQt's `session.conf`. Sizes of 0
+    ///   or less are the cursor theme's default and read as `None`.
+    ///
+    /// Outside native Linux only the system accent, high contrast, color
+    /// scheme, reduced motion and text scale factor count; the cursor size is
+    /// `None` and everything else follows [`SystemSettings::fallback`].
     pub fn compose(raw: &RawSettings, platform: Platform) -> Self {
         let environment = if platform.is_linux() && platform.is_desktop_native() {
             Some(DesktopEnvironment::detect(
@@ -144,9 +170,15 @@ impl SystemSettings {
             },
             high_contrast: raw.system_high_contrast
                 || environment.is_some_and(|environment| linux_high_contrast(raw, environment)),
-            reduce_motion: None,
-            text_scale_factor: None,
-            cursor_size: None,
+            reduce_motion: match environment {
+                Some(environment) => linux_reduce_motion(raw, environment),
+                None => raw.system_reduce_motion,
+            },
+            text_scale_factor: match environment {
+                Some(environment) => linux_text_scale_factor(raw, environment),
+                None => raw.system_text_scale_factor,
+            },
+            cursor_size: environment.and_then(|environment| linux_cursor_size(raw, environment)),
         }
     }
 }
@@ -244,6 +276,132 @@ fn linux_color_scheme(raw: &RawSettings, environment: DesktopEnvironment) -> Opt
             .gsetting_text(schemas::GNOME_INTERFACE, "color-scheme")
             .and_then(ColorScheme::from_gnome_preference),
     }
+}
+
+/// The font DPI that stands for a text scale factor of 1.0.
+const BASE_DPI: f64 = 96.0;
+
+/// The KDE cursor size when `kcminputrc` sets none.
+const KDE_DEFAULT_CURSOR_SIZE: i64 = 24;
+
+/// Whether the Linux desktop asks for reduced motion: true when any source
+/// asks for it, false when a source states no such preference, `None` when
+/// none is available.
+fn linux_reduce_motion(raw: &RawSettings, environment: DesktopEnvironment) -> Option<bool> {
+    // A turned-off animation switch asks for reduced motion.
+    let animations_off = |schema: &str, key: &str| raw.gsetting_flag(schema, key).map(|on| !on);
+    let mut answers = vec![raw.system_reduce_motion];
+    match environment {
+        DesktopEnvironment::Kde => {
+            let factor = raw
+                .config
+                .kde_animation_duration_factor
+                .as_deref()
+                .and_then(|factor| factor.trim().parse::<f64>().ok());
+            // A missing factor is KDE's default speed.
+            answers.push(Some(factor == Some(0.0)));
+        }
+        DesktopEnvironment::Cinnamon => {
+            answers.push(animations_off(
+                schemas::CINNAMON_INTERFACE,
+                "enable-animations",
+            ));
+            answers.push(animations_off(
+                schemas::CINNAMON,
+                "desktop-effects-workspace",
+            ));
+        }
+        DesktopEnvironment::Mate => {
+            answers.push(animations_off(schemas::MATE_INTERFACE, "enable-animations"));
+            answers.push(animations_off(
+                schemas::MATE_INTERFACE,
+                "gtk-enable-animations",
+            ));
+        }
+        DesktopEnvironment::Xfce | DesktopEnvironment::Lxqt | DesktopEnvironment::Cosmic => {}
+        _ => {
+            answers.push(animations_off(
+                schemas::GNOME_INTERFACE,
+                "enable-animations",
+            ));
+            answers.push(
+                match raw.gsetting_text(schemas::GNOME_A11Y, "reduced-motion") {
+                    Some("reduce") => Some(true),
+                    Some("no-preference") => Some(false),
+                    _ => None,
+                },
+            );
+        }
+    }
+    if answers.contains(&Some(true)) {
+        Some(true)
+    } else if answers.contains(&Some(false)) {
+        Some(false)
+    } else {
+        None
+    }
+}
+
+/// Converts a font DPI to a text scale factor; 0 or less is the automatic
+/// DPI and gives `None`.
+fn from_dpi(dpi: Option<f64>) -> Option<f64> {
+    dpi.filter(|dpi| *dpi > 0.0).map(|dpi| dpi / BASE_DPI)
+}
+
+/// Parses an integer written in a configuration file.
+fn parse_int(value: &str) -> Option<i64> {
+    value.trim().parse().ok()
+}
+
+/// The text scale factor of the Linux desktop, or `None` when it has no such
+/// setting or leaves it to the automatic DPI.
+fn linux_text_scale_factor(raw: &RawSettings, environment: DesktopEnvironment) -> Option<f64> {
+    let gnome_factor = |schema: &str| {
+        raw.gsetting_double(schema, "text-scaling-factor")
+            .filter(|factor| *factor > 0.0)
+    };
+    match environment {
+        DesktopEnvironment::Kde => {
+            // Plasma applies the forced font DPI on X11 only.
+            if raw.xdg_session_type.as_deref() == Some("wayland") {
+                return Some(1.0);
+            }
+            let dpi = raw.config.kde_force_font_dpi.as_deref().and_then(parse_int);
+            // An unforced DPI leaves text at its normal size.
+            Some(from_dpi(dpi.map(|dpi| dpi as f64)).unwrap_or(1.0))
+        }
+        DesktopEnvironment::Xfce => match raw.config.xfce_dpi.as_deref() {
+            // Without the property Xfce uses its default of 96 DPI.
+            None => Some(1.0),
+            Some(dpi) => from_dpi(parse_int(dpi).map(|dpi| dpi as f64)),
+        },
+        DesktopEnvironment::Mate => from_dpi(raw.gsetting_double(schemas::MATE_FONTS, "dpi")),
+        DesktopEnvironment::Cinnamon => gnome_factor(schemas::CINNAMON_INTERFACE),
+        DesktopEnvironment::Cosmic | DesktopEnvironment::Lxqt => None,
+        _ => gnome_factor(schemas::GNOME_INTERFACE),
+    }
+}
+
+/// The cursor size of the Linux desktop, or `None` when it is unknown or
+/// left to the cursor theme's default.
+fn linux_cursor_size(raw: &RawSettings, environment: DesktopEnvironment) -> Option<u32> {
+    let size = match environment {
+        DesktopEnvironment::Kde => match raw.config.kde_cursor_size.as_deref() {
+            None => Some(KDE_DEFAULT_CURSOR_SIZE),
+            Some(size) => parse_int(size),
+        },
+        DesktopEnvironment::Xfce => raw.config.xfce_cursor_size.as_deref().and_then(parse_int),
+        DesktopEnvironment::Cosmic => raw.config.cosmic_cursor_size,
+        DesktopEnvironment::Lxqt => raw.config.lxqt_cursor_size.as_deref().and_then(parse_int),
+        DesktopEnvironment::Cinnamon => {
+            raw.gsetting_int(schemas::CINNAMON_INTERFACE, "cursor-size")
+        }
+        DesktopEnvironment::Mate => raw.gsetting_int(schemas::MATE_MOUSE, "cursor-size"),
+        _ => raw.gsetting_int(schemas::GNOME_INTERFACE, "cursor-size"),
+    };
+    // Sizes of 0 or less are the cursor theme's default.
+    size.filter(|size| *size > 0)
+        .and_then(|size| u32::try_from(size).ok())
 }
 
 #[cfg(test)]

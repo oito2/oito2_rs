@@ -52,6 +52,20 @@ fn flag(mut raw: RawSettings, schema: &str, key: &str, value: bool) -> RawSettin
     raw
 }
 
+/// Adds the integer `value` of `key` in `schema`.
+fn int(mut raw: RawSettings, schema: &str, key: &str, value: i64) -> RawSettings {
+    raw.gsettings
+        .insert(format!("{schema}/{key}"), SettingValue::Int(value));
+    raw
+}
+
+/// Adds the double `value` of `key` in `schema`.
+fn double(mut raw: RawSettings, schema: &str, key: &str, value: f64) -> RawSettings {
+    raw.gsettings
+        .insert(format!("{schema}/{key}"), SettingValue::Double(value));
+    raw
+}
+
 /// Sets the system accent (the portal accent on Linux).
 fn accent(mut raw: RawSettings, color: &str) -> RawSettings {
     raw.system_accent = Some(color.to_owned());
@@ -411,4 +425,179 @@ fn composes_the_same_settings_for_the_same_input() {
     let a = compose(&raw("GNOME"));
     assert_eq!(a, compose(&raw("GNOME")));
     assert_ne!(a, compose(&accent(raw("GNOME"), "#111111")));
+}
+
+mod motion_text_scale_and_cursor {
+    use super::*;
+    use oito2_foundation::raw::schemas::{
+        CINNAMON, CINNAMON_INTERFACE, MATE_FONTS, MATE_INTERFACE, MATE_MOUSE,
+    };
+
+    /// The motion, text scale and cursor size of `raw`.
+    fn values(raw: &RawSettings) -> (Option<bool>, Option<f64>, Option<u32>) {
+        let settings = compose(raw);
+        (
+            settings.reduce_motion,
+            settings.text_scale_factor,
+            settings.cursor_size,
+        )
+    }
+
+    /// An Xfce `xsettings.xml` with the given DPI and cursor size.
+    fn xfce(dpi: Option<&str>, cursor: Option<&str>) -> RawSettings {
+        let mut raw = raw("XFCE");
+        raw.config.xfce_dpi = dpi.map(str::to_owned);
+        raw.config.xfce_cursor_size = cursor.map(str::to_owned);
+        raw
+    }
+
+    #[test]
+    fn are_unknown_on_gnome_without_values() {
+        assert_eq!(values(&raw("GNOME")), (None, None, None));
+    }
+
+    #[test]
+    fn the_gnome_family_reads_the_interface_and_a11y_keys() {
+        for desktop in ["GNOME", "Budgie:GNOME", "Pantheon", "Unity"] {
+            let base = int(
+                double(raw(desktop), GNOME_INTERFACE, "text-scaling-factor", 1.25),
+                GNOME_INTERFACE,
+                "cursor-size",
+                48,
+            );
+            let on = flag(base.clone(), GNOME_INTERFACE, "enable-animations", true);
+            assert_eq!(
+                values(&on),
+                (Some(false), Some(1.25), Some(48)),
+                "{desktop}"
+            );
+            let off = flag(base.clone(), GNOME_INTERFACE, "enable-animations", false);
+            assert_eq!(values(&off).0, Some(true), "{desktop}");
+            // GNOME 50 adds a separate reduced motion preference.
+            let reduce = text(on, GNOME_A11Y, "reduced-motion", "reduce");
+            assert_eq!(values(&reduce).0, Some(true), "{desktop}");
+        }
+    }
+
+    #[test]
+    fn a_cursor_size_of_0_is_the_theme_default() {
+        let raw = int(raw("GNOME"), GNOME_INTERFACE, "cursor-size", 0);
+        assert_eq!(values(&raw).2, None);
+    }
+
+    #[test]
+    fn cinnamon_reads_its_own_schemas() {
+        let mut raw = raw("X-Cinnamon");
+        raw = double(raw, GNOME_INTERFACE, "text-scaling-factor", 2.0);
+        raw = int(raw, GNOME_INTERFACE, "cursor-size", 96);
+        raw = flag(raw, CINNAMON_INTERFACE, "enable-animations", true);
+        raw = flag(raw, CINNAMON, "desktop-effects-workspace", true);
+        raw = double(raw, CINNAMON_INTERFACE, "text-scaling-factor", 1.5);
+        raw = int(raw, CINNAMON_INTERFACE, "cursor-size", 32);
+        assert_eq!(values(&raw), (Some(false), Some(1.5), Some(32)));
+        let effects_off = flag(raw.clone(), CINNAMON, "desktop-effects-workspace", false);
+        assert_eq!(values(&effects_off).0, Some(true));
+        let animations_off = flag(raw, CINNAMON_INTERFACE, "enable-animations", false);
+        assert_eq!(values(&animations_off).0, Some(true));
+    }
+
+    #[test]
+    fn mate_reads_its_animation_font_dpi_and_mouse_keys() {
+        let mut raw = raw("MATE");
+        raw = flag(raw, MATE_INTERFACE, "enable-animations", true);
+        raw = flag(raw, MATE_INTERFACE, "gtk-enable-animations", true);
+        raw = double(raw, MATE_FONTS, "dpi", 0.0);
+        raw = int(raw, MATE_MOUSE, "cursor-size", 36);
+        // A DPI of 0 is the automatic DPI.
+        assert_eq!(values(&raw), (Some(false), None, Some(36)));
+        raw = double(raw, MATE_FONTS, "dpi", 120.0);
+        raw = flag(raw, MATE_INTERFACE, "gtk-enable-animations", false);
+        assert_eq!(values(&raw), (Some(true), Some(1.25), Some(36)));
+    }
+
+    #[test]
+    fn kde_reads_kdeglobals_kcmfonts_and_kcminputrc() {
+        let mut raw = raw("KDE");
+        assert_eq!(values(&raw), (Some(false), Some(1.0), Some(24)));
+        raw.config.kde_animation_duration_factor = Some("0".into());
+        raw.config.kde_force_font_dpi = Some("144".into());
+        raw.config.kde_cursor_size = Some("48".into());
+        assert_eq!(values(&raw), (Some(true), Some(1.5), Some(48)));
+        raw.config.kde_animation_duration_factor = Some("0.5".into());
+        raw.config.kde_force_font_dpi = Some("0".into());
+        assert_eq!(values(&raw), (Some(false), Some(1.0), Some(48)));
+        // A size that isn't a number is unknown, not the default.
+        raw.config.kde_cursor_size = Some("large".into());
+        assert_eq!(values(&raw).2, None);
+    }
+
+    #[test]
+    fn kde_ignores_the_forced_font_dpi_in_a_wayland_session() {
+        let mut raw = raw("KDE");
+        raw.xdg_session_type = Some("wayland".into());
+        raw.config.kde_force_font_dpi = Some("144".into());
+        assert_eq!(values(&raw).1, Some(1.0));
+    }
+
+    #[test]
+    fn xfce_reads_xsettings() {
+        // No animation setting, default DPI, theme cursor size.
+        assert_eq!(values(&xfce(None, None)), (None, Some(1.0), None));
+        assert_eq!(
+            values(&xfce(Some("120"), Some("48"))),
+            (None, Some(1.25), Some(48))
+        );
+        // -1 asks xfsettingsd for the automatic DPI.
+        assert_eq!(values(&xfce(Some("-1"), Some("0"))), (None, None, None));
+    }
+
+    #[test]
+    fn cosmic_and_lxqt_read_only_the_cursor_size() {
+        let with_gnome_keys = |desktop: &str| {
+            let raw = flag(raw(desktop), GNOME_INTERFACE, "enable-animations", false);
+            double(raw, GNOME_INTERFACE, "text-scaling-factor", 2.0)
+        };
+        let mut cosmic = with_gnome_keys("COSMIC");
+        cosmic.config.cosmic_cursor_size = Some(48);
+        assert_eq!(values(&cosmic), (None, None, Some(48)));
+        let mut lxqt = with_gnome_keys("LXQt");
+        lxqt.config.lxqt_cursor_size = Some("32".into());
+        assert_eq!(values(&lxqt), (None, None, Some(32)));
+        assert_eq!(values(&raw("COSMIC")).2, None);
+    }
+
+    #[test]
+    fn the_portal_adds_reduced_motion() {
+        for desktop in ["XFCE", "COSMIC", "GNOME"] {
+            let mut raw = raw(desktop);
+            raw.system_reduce_motion = Some(false);
+            assert_eq!(values(&raw).0, Some(false), "{desktop}");
+            raw.system_reduce_motion = Some(true);
+            assert_eq!(values(&raw).0, Some(true), "{desktop}");
+        }
+    }
+
+    #[test]
+    fn a_portal_without_a_preference_leaves_the_desktop_key() {
+        let mut raw = raw("KDE");
+        raw.config.kde_animation_duration_factor = Some("0".into());
+        raw.system_reduce_motion = Some(false);
+        assert_eq!(values(&raw).0, Some(true));
+    }
+
+    #[test]
+    fn other_platforms_report_the_system_values() {
+        let mut raw = int(
+            double(raw("GNOME"), GNOME_INTERFACE, "text-scaling-factor", 2.0),
+            GNOME_INTERFACE,
+            "cursor-size",
+            48,
+        );
+        raw.system_reduce_motion = Some(false);
+        raw.system_text_scale_factor = Some(1.5);
+        let settings = SystemSettings::compose(&raw, WINDOWS);
+        assert_eq!(settings.reduce_motion, Some(false));
+        assert_eq!(settings.text_scale_factor, Some(1.5));
+        assert_eq!(settings.cursor_size, None);
+    }
 }
